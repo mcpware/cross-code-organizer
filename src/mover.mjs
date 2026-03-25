@@ -14,6 +14,7 @@ import { rename, mkdir, readFile, writeFile, rm, unlink, cp } from "node:fs/prom
 import { join, dirname, basename } from "node:path";
 import { homedir } from "node:os";
 import { existsSync } from "node:fs";
+import { backupBeforeMutation } from "./history.mjs";
 
 /**
  * Move a file or directory, falling back to copy+delete on EXDEV (cross-device).
@@ -313,6 +314,20 @@ export async function moveItem(item, toScopeId, scopes) {
   const validation = validateMove(item, toScopeId);
   if (!validation.ok) return validation;
 
+  // Backup before mutation
+  try {
+    const isSkill = item.category === "skill";
+    const backupPath = isSkill ? join(item.path, "SKILL.md") : item.path;
+    const fromName = scopes.find(s => s.id === item.scopeId)?.name || item.scopeId;
+    const toName = scopes.find(s => s.id === toScopeId)?.name || toScopeId;
+    await backupBeforeMutation(backupPath, {
+      op: "move",
+      desc: `${fromName} → ${toName}`,
+      category: item.category,
+      itemName: item.name,
+    });
+  } catch { /* backup failure should not block the move */ }
+
   try {
     switch (item.category) {
       case "memory":
@@ -387,6 +402,21 @@ export async function deleteItem(item, scopes) {
   const deletableCategories = ["memory", "skill", "mcp", "plan", "session", "command", "agent", "rule"];
   if (!deletableCategories.includes(item.category)) {
     return { ok: false, error: `${item.category} items cannot be deleted` };
+  }
+
+  // Backup before deletion (skip sessions — too large, not config)
+  if (item.category !== "session") {
+    try {
+      const isSkill = item.category === "skill";
+      const backupPath = isSkill ? join(item.path, "SKILL.md") : item.path;
+      const scopeName = scopes.find(s => s.id === item.scopeId)?.name || item.scopeId;
+      await backupBeforeMutation(backupPath, {
+        op: "delete",
+        desc: `Deleted from ${scopeName}`,
+        category: item.category,
+        itemName: item.name,
+      });
+    } catch { /* backup failure should not block the delete */ }
   }
 
   try {
