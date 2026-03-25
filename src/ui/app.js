@@ -114,6 +114,8 @@ function setupUi() {
   setupScopeDropZones();
   setupThemeToggle();
   setupCcActions();
+  setupHistoryActions();
+  setupHistoryView();
   setupResizers();
 }
 
@@ -137,6 +139,8 @@ function setupSidebarTree() {
       } else {
         activeFilters = new Set([cat]);
       }
+      closeHistoryView();
+      document.getElementById("historyToggle").classList.remove("active");
       renderAll();
       return;
     }
@@ -159,6 +163,9 @@ function setupSidebarTree() {
     if (selectedItem && selectedItem.scopeId !== selectedScopeId) {
       closeDetail();
     }
+    // Exit history view when navigating to a scope
+    closeHistoryView();
+    document.getElementById("historyToggle").classList.remove("active");
     renderAll();
   });
 }
@@ -1004,6 +1011,7 @@ function showDetail(item) {
   updateSelectedItemHighlight();
   if (shouldLoadPreview) {
     loadPreview(next);
+    loadHistory(next);
   }
 }
 
@@ -1066,6 +1074,165 @@ async function loadPreview(item) {
   } catch {
     if (currentKey !== detailPreviewKey) return;
     preview.textContent = "Failed to load preview";
+  }
+}
+
+async function loadHistory(item) {
+  const container = document.getElementById("detailHistory");
+  const entriesEl = document.getElementById("historyEntries");
+
+  // Pass absolute path to API — server resolves the relative path
+  let filePath = item.path;
+  if (item.category === "skill") filePath = `${item.path}/SKILL.md`;
+
+  try {
+    const url = `/api/history?path=${encodeURIComponent(filePath)}`;
+    const res = await fetchJson(url);
+    if (!res.ok || !res.entries || res.entries.length === 0) {
+      container.classList.add("hidden");
+      return;
+    }
+
+    container.classList.remove("hidden");
+    entriesEl.innerHTML = res.entries.slice(0, 20).map((entry) => {
+      const time = new Date(entry.ts).toLocaleString(undefined, {
+        month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+      });
+      const opClass = `op-${entry.op}`;
+      return `<div class="history-entry">
+        <span class="history-ts">${esc(time)}</span>
+        <span class="history-op ${opClass}">${esc(entry.op)}</span>
+        <span class="history-desc" title="${esc(entry.desc)}">${esc(entry.desc)}</span>
+        <button class="history-restore-btn" data-entry-id="${esc(entry.id)}">Restore</button>
+      </div>`;
+    }).join("");
+  } catch {
+    container.classList.add("hidden");
+  }
+}
+
+function setupHistoryActions() {
+  document.getElementById("historyEntries").addEventListener("click", async (event) => {
+    const btn = event.target.closest(".history-restore-btn");
+    if (!btn) return;
+    const entryId = btn.dataset.entryId;
+    if (!confirm("Restore this version? The current file will be backed up first.")) return;
+
+    btn.textContent = "Restoring...";
+    btn.disabled = true;
+    try {
+      const raw = await fetch("/api/history/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entryId }),
+      });
+      const res = await raw.json();
+      if (res.ok) {
+        toast(res.message || "Restored successfully");
+        await refreshUI();
+        if (selectedItem) {
+          const updated = getItemByKey(itemKey(selectedItem));
+          if (updated) showDetail(updated);
+        }
+      } else {
+        toast(res.error || "Restore failed", true);
+      }
+    } catch {
+      toast("Restore failed", true);
+    }
+    btn.textContent = "Restore";
+    btn.disabled = false;
+  });
+}
+
+function setupHistoryView() {
+  const toggleBtn = document.getElementById("historyToggle");
+  const historyView = document.getElementById("historyView");
+  const itemList = document.getElementById("itemList");
+  const closeBtn = document.getElementById("historyViewClose");
+
+  toggleBtn.addEventListener("click", async () => {
+    const isActive = toggleBtn.classList.toggle("active");
+    if (isActive) {
+      itemList.classList.add("hidden");
+      historyView.classList.remove("hidden");
+      await renderHistoryView();
+    } else {
+      closeHistoryView();
+    }
+  });
+
+  closeBtn.addEventListener("click", () => {
+    toggleBtn.classList.remove("active");
+    closeHistoryView();
+  });
+
+  // Restore button clicks inside history view
+  document.getElementById("historyViewList").addEventListener("click", async (event) => {
+    const btn = event.target.closest(".hv-restore-btn");
+    if (!btn) return;
+    const entryId = btn.dataset.entryId;
+    if (!confirm("Restore this version? The current file will be backed up first.")) return;
+
+    btn.textContent = "Restoring...";
+    btn.disabled = true;
+    try {
+      const raw = await fetch("/api/history/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entryId }),
+      });
+      const res = await raw.json();
+      if (res.ok) {
+        toast(res.message || "Restored successfully");
+        await refreshUI();
+        await renderHistoryView();
+      } else {
+        toast(res.error || "Restore failed", true);
+      }
+    } catch {
+      toast("Restore failed", true);
+    }
+    btn.textContent = "Restore";
+    btn.disabled = false;
+  });
+}
+
+function closeHistoryView() {
+  document.getElementById("historyView").classList.add("hidden");
+  document.getElementById("itemList").classList.remove("hidden");
+}
+
+async function renderHistoryView() {
+  const listEl = document.getElementById("historyViewList");
+  try {
+    const res = await fetchJson("/api/history");
+    if (!res.ok || !res.entries || res.entries.length === 0) {
+      listEl.innerHTML = `<div class="history-view-empty">No changes yet. Move or delete an item to see history here.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = res.entries.slice(0, 50).map((entry) => {
+      const d = new Date(entry.ts);
+      const time = d.toLocaleString(undefined, { hour: "2-digit", minute: "2-digit" });
+      const date = d.toLocaleString(undefined, { month: "short", day: "numeric" });
+      const opClass = `op-${entry.op}`;
+      const name = entry.itemName || entry.file.split("/").pop();
+      const catBadge = entry.category ? `<span class="item-badge ib-${entry.category}" style="font-size:0.56rem">${entry.category}</span>` : "";
+      return `<div class="hv-entry">
+        <div class="hv-left">
+          <span class="hv-op ${opClass}">${esc(entry.op)}</span>
+          <span class="hv-ts">${esc(date)}, ${esc(time)}</span>
+        </div>
+        <div class="hv-info">
+          <span class="hv-name">${catBadge} ${esc(name)}</span>
+          <span class="hv-desc">${esc(entry.desc)}</span>
+        </div>
+        <button class="hv-restore-btn" data-entry-id="${esc(entry.id)}">Restore</button>
+      </div>`;
+    }).join("");
+  } catch {
+    listEl.innerHTML = `<div class="history-view-empty">Failed to load history.</div>`;
   }
 }
 

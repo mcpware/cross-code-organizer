@@ -36,11 +36,19 @@
           <span class="content-title" id="contentTitle">Organizer</span>
           <span class="content-scope-tag" id="contentScopeTag">global</span>
           <div class="content-inherit" id="contentInherit"></div>
+          <button class="history-toggle-btn" id="historyToggle" type="button" title="Change history">History</button>
         </div>
         <div class="filter-bar" id="pills"></div>
       </div>
 
       <div class="item-list" id="itemList"></div>
+      <div class="history-view hidden" id="historyView">
+        <div class="history-view-hdr">
+          <span class="history-view-title">Change History</span>
+          <button class="history-view-close" id="historyViewClose" type="button">Back to items</button>
+        </div>
+        <div class="history-view-list" id="historyViewList">No changes yet. Move or delete an item to see history here.</div>
+      </div>
       <div class="empty-state" id="loading">Scanning ~/.claude/ ...</div>
     </div>
 
@@ -99,6 +107,10 @@
       <div class="detail-cc-actions hidden" id="detailCcActions">
         <div class="d-label">Claude Code Prompt</div>
         <div class="cc-btn-row" id="ccBtnRow"></div>
+      </div>
+      <div class="detail-history hidden" id="detailHistory">
+        <div class="d-label">History</div>
+        <div class="history-entries" id="historyEntries">No history</div>
       </div>
       <div class="detail-footer">
         <button class="d-btn d-btn-open" id="detailOpen" type="button">Open in Editor</button>

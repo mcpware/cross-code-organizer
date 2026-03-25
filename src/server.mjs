@@ -10,6 +10,7 @@ import { join, extname, resolve } from "node:path";
 import { homedir } from "node:os";
 import { scan } from "./scanner.mjs";
 import { moveItem, deleteItem, getValidDestinations } from "./mover.mjs";
+import { getHistory, restoreFromHistory, cleanupHistory } from "./history.mjs";
 
 // ── Path safety ──────────────────────────────────────────────────────
 
@@ -261,6 +262,33 @@ async function handleRequest(req, res) {
     } catch {
       return json(res, { ok: false, error: "Cannot read session" }, 400);
     }
+  }
+
+  // GET /api/history?path=... — get history entries (optionally filtered by absolute path)
+  if (path === "/api/history" && req.method === "GET") {
+    const absPath = url.searchParams.get("path");
+    let filterFile;
+    if (absPath) {
+      const { relative } = await import("node:path");
+      filterFile = relative(CLAUDE_DIR, absPath);
+    }
+    const entries = await getHistory(filterFile);
+    return json(res, { ok: true, entries });
+  }
+
+  // POST /api/history/restore — restore a file from history
+  if (path === "/api/history/restore" && req.method === "POST") {
+    const { entryId } = await readBody(req);
+    if (!entryId) return json(res, { ok: false, error: "Missing entryId" }, 400);
+    const result = await restoreFromHistory(entryId);
+    if (result.ok) await freshScan();
+    return json(res, result, result.ok ? 200 : 400);
+  }
+
+  // POST /api/history/cleanup — run retention cleanup
+  if (path === "/api/history/cleanup" && req.method === "POST") {
+    const result = await cleanupHistory();
+    return json(res, { ok: true, ...result });
   }
 
   // ── Static UI files ──

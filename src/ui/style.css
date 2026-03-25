@@ -571,6 +571,78 @@ body {
 .d-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .d-btn:disabled:hover { background: inherit; color: inherit; }
 
+.history-toggle-btn {
+  margin-left: auto; padding: 4px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-inset); color: var(--text-secondary);
+  cursor: pointer; font-family: inherit; transition: all 100ms; white-space: nowrap;
+}
+.history-toggle-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+.history-toggle-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.history-view { padding: 16px 20px; overflow-y: auto; flex: 1; }
+.history-view-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.history-view-title { font-size: 0.85rem; font-weight: 700; color: var(--text-primary); }
+.history-view-close {
+  padding: 4px 12px; border-radius: 6px; font-size: 0.68rem; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
+  cursor: pointer; font-family: inherit;
+}
+.history-view-close:hover { border-color: var(--accent); color: var(--accent-text); }
+.history-view-list { display: flex; flex-direction: column; gap: 8px; }
+.history-view-empty { color: var(--text-muted); font-size: 0.75rem; text-align: center; padding: 40px 20px; }
+.hv-entry {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 10px;
+  background: var(--surface-inset); border: 1px solid transparent;
+  transition: all 120ms;
+}
+.hv-entry:hover { border-color: var(--border); background: var(--surface-hover); }
+.hv-left { display: flex; flex-direction: column; gap: 2px; align-items: center; min-width: 52px; }
+.hv-op {
+  font-weight: 700; text-transform: uppercase; font-size: 0.6rem; letter-spacing: 0.5px;
+  padding: 2px 8px; border-radius: 4px;
+}
+.hv-op.op-move { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.hv-op.op-delete { color: #e74c3c; background: color-mix(in srgb, #e74c3c 10%, transparent); }
+.hv-op.op-restore, .hv-op.op-pre-restore { color: #27ae60; background: color-mix(in srgb, #27ae60 10%, transparent); }
+.hv-ts { color: var(--text-muted); white-space: nowrap; font-size: 0.6rem; }
+.hv-info { display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.hv-name { font-weight: 600; font-size: 0.75rem; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.hv-desc { color: var(--text-muted); font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-restore-btn {
+  padding: 6px 14px; border-radius: 6px; font-size: 0.65rem; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
+  cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 100ms;
+}
+.hv-restore-btn:hover { border-color: var(--accent); color: var(--accent-text); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+.hv-entry.hv-undone { opacity: 0.45; }
+.hv-entry.hv-undone .hv-name { text-decoration: line-through; }
+.hv-undone-badge {
+  font-size: 0.58rem; font-weight: 600; color: #27ae60;
+  padding: 2px 8px; border-radius: 4px;
+  background: color-mix(in srgb, #27ae60 10%, transparent);
+  white-space: nowrap;
+}
+.detail-history { padding: 12px 20px; border-top: 1px solid var(--border-light); }
+.detail-history .d-label { margin-bottom: 8px; }
+.history-entries { display: flex; flex-direction: column; gap: 4px; max-height: 200px; overflow-y: auto; }
+.history-entry {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 6px;
+  background: var(--surface-inset); font-size: 0.68rem;
+}
+.history-entry:hover { background: var(--surface-hover); }
+.history-ts { color: var(--text-muted); white-space: nowrap; min-width: 60px; }
+.history-op { font-weight: 600; min-width: 50px; }
+.history-op.op-move { color: var(--accent); }
+.history-op.op-delete { color: #e74c3c; }
+.history-op.op-restore, .history-op.op-pre-restore { color: #27ae60; }
+.history-desc { color: var(--text-secondary); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-restore-btn {
+  padding: 2px 8px; border-radius: 4px; font-size: 0.62rem; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
+  cursor: pointer; font-family: inherit; white-space: nowrap;
+}
+.history-restore-btn:hover { border-color: var(--accent); color: var(--accent-text); }
 .detail-cc-actions { padding: 12px 20px; border-top: 1px solid var(--border-light); }
 .detail-cc-actions .d-label { margin-bottom: 8px; }
 .cc-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
