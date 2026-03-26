@@ -20,13 +20,13 @@ Claude Code は起動時にすべての設定ファイルを自動的にプリ�
 
 これは2週間使用した実際のプロジェクトです：
 
-![Context Budget](docs/democontextbudged.png)
+![Context Budget](docs/CB.png)
 
-**70.9K tokens — 200K context window の 35.4% が、一文字も打つ前に消えている。** このオーバーヘッドだけの推定コスト：Opus $1.06 USD / Sonnet $0.21 USD（セッションごと）。
+**69.2K tokens — 200K context window の 34.6% が、一文字も打つ前に消えている。** このオーバーヘッドだけの推定コスト：Opus $1.04 USD / Sonnet $0.21 USD（セッションごと）。
 
-残りの 64.5% は、あなたのメッセージ・Claude の応答・tool results で奪い合いになります。context が埋まるほど Claude の精度は落ちる — いわゆる **context rot** です。
+残りの 65.4% は、あなたのメッセージ・Claude の応答・tool results で奪い合いになります。context が埋まるほど Claude の精度は落ちる — いわゆる **context rot** です。
 
-70.9K の内訳：オフラインで計測できるすべての config ファイルの token 合計に、推定システムオーバーヘッド（~21K tokens）を加えたもの。後者は system prompt、23+ 個のビルトイン tool 定義、MCP tool schemas で、毎回の API call でロードされます。
+69.2K の内訳：オフラインで計測できるすべての config ファイルの token 合計に、推定システムオーバーヘッド（~21K tokens）を加えたもの。後者は system prompt、23+ 個のビルトイン tool 定義、MCP tool schemas で、毎回の API call でロードされます。
 
 ただし、これは**静的な**部分だけ。以下の **runtime injections** は含まれていません：
 
@@ -35,11 +35,17 @@ Claude Code は起動時にすべての設定ファイルを自動的にプリ�
 - **System reminders** — マルウェア警告、token ナッジなどの隠れた injection
 - **Conversation history** — あなたのメッセージ、Claude の応答、すべての tool results が毎回の API call で再送される
 
-セッション中盤の実際の使用量は 70.9K よりはるかに多い。ただ見えないだけです。
+セッション中盤の実際の使用量は 69.2K よりはるかに多い。ただ見えないだけです。
 
 ### 設定が間違った scope に散らばっている
 
 もう1つの問題：Claude Code は作業中に、メモリ・スキル・MCP config・commands・rules を自動で作成し、現在のディレクトリに対応する scope に放り込みます。
+
+さらに、異なる scope で MCP サーバーを設定すると、気づかないうちに同じサーバーが重複インストールされます。確認するまで気づきません：
+
+![重複した MCP サーバー](docs/reloaded%20mcp%20form%20diff%20scope.png)
+
+Teams が2つ、Gmail が3つ、Playwright が3つ — それぞれのコピーが毎セッション token を浪費しています。scope ラベル（`Global` / `user`）で各重複がどこにあるか一目瞭然なので、どれを残してどれを消すか判断できます。
 
 その結果：
 - どこでも使いたい設定が、1つのプロジェクトに閉じ込められる

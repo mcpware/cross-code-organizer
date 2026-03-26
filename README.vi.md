@@ -23,13 +23,13 @@ Claude Code tự động nạp tất cả file cấu hình khi khởi động �
 
 Đây là project thực sau hai tuần sử dụng:
 
-![Context Budget](docs/democontextbudged.png)
+![Context Budget](docs/CB.png)
 
-**70.9K tokens — 35.4% context window 200K, biến mất trước khi gõ một ký tự.** Chi phí ước tính chỉ riêng overhead: Opus $1.06 USD / Sonnet $0.21 USD mỗi session.
+**69.2K tokens — 34.6% context window 200K, biến mất trước khi gõ một ký tự.** Chi phí ước tính chỉ riêng overhead: Opus $1.04 USD / Sonnet $0.21 USD mỗi session.
 
-64.5% còn lại phải chia cho tin nhắn, phản hồi của Claude và tool results. Context càng đầy, Claude càng kém chính xác — gọi là **context rot**.
+65.4% còn lại phải chia cho tin nhắn, phản hồi của Claude và tool results. Context càng đầy, Claude càng kém chính xác — gọi là **context rot**.
 
-70.9K từ đâu ra? Là tổng token của tất cả file config đo offline được, cộng system overhead ước tính (~21K tokens) — system prompt, 23+ tool definitions tích hợp và MCP tool schemas, nạp mỗi API call.
+69.2K từ đâu ra? Là tổng token của tất cả file config đo offline được, cộng system overhead ước tính (~21K tokens) — system prompt, 23+ tool definitions tích hợp và MCP tool schemas, nạp mỗi API call.
 
 Nhưng đó chỉ là phần **tĩnh**. Những **runtime injections** sau đây chưa tính:
 
@@ -38,11 +38,17 @@ Nhưng đó chỉ là phần **tĩnh**. Những **runtime injections** sau đây
 - **System reminders** — cảnh báo malware, nhắc token và các injection ẩn khác
 - **Conversation history** — tin nhắn, phản hồi Claude và tất cả tool results gửi lại mỗi API call
 
-Mức sử dụng thực giữa session cao hơn 70.9K rất nhiều. Bạn chỉ không thấy.
+Mức sử dụng thực giữa session cao hơn 69.2K rất nhiều. Bạn chỉ không thấy.
 
 ### Config nằm sai scope
 
 Vấn đề nữa: Claude Code âm thầm tạo memory, skill, MCP config, commands và rules khi bạn làm việc, rồi đẩy vào scope khớp với thư mục hiện tại.
+
+Ngoài ra, nó còn âm thầm cài lại MCP server khi bạn cấu hình chúng ở các scope khác nhau. Bạn không nhận ra cho đến khi kiểm tra:
+
+![MCP Server trùng lặp](docs/reloaded%20mcp%20form%20diff%20scope.png)
+
+Teams cài hai lần, Gmail ba lần, Playwright ba lần — mỗi bản sao đều ngốn token mỗi session. Nhãn scope (`Global` / `user`) cho thấy chính xác từng bản trùng nằm ở đâu, giúp bạn quyết định giữ cái nào và xóa cái nào.
 
 Kết quả:
 - Preference muốn áp dụng mọi nơi bị kẹt trong một project

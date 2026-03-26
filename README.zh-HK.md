@@ -25,13 +25,13 @@ Claude Code 每次啟動，都會先 load 一堆 config — CLAUDE.md、記憶�
 
 呢個係一個用咗兩個禮拜嘅真實 project：
 
-![Context Budget](docs/democontextbudged.png)
+![Context Budget](docs/CB.png)
 
-**70.9K tokens — 你 200K context window 嘅 35.4%，你未開口已經冇咗。** 每次 session 淨係呢啲 overhead 嘅成本：Opus $1.06 USD、Sonnet $0.21 USD。
+**69.2K tokens — 你 200K context window 嘅 34.6%，你未開口已經冇咗。** 每次 session 淨係呢啲 overhead 嘅成本：Opus $1.04 USD、Sonnet $0.21 USD。
 
-剩返嗰 64.5% 要同你嘅對話、Claude 嘅回覆、tool results 搶位，而且 context 越滿 Claude 就越唔準 — 呢個叫 **context rot**。
+剩返嗰 65.4% 要同你嘅對話、Claude 嘅回覆、tool results 搶位，而且 context 越滿 Claude 就越唔準 — 呢個叫 **context rot**。
 
-70.9K 點嚟？包括我哋可以離線量度嘅所有 config 檔案，加埋一個估計嘅系統 overhead（~21K tokens）— 即係 system prompt、23+ 個內建 tool 定義同 MCP tool schemas，每次 API call 都會 load。
+69.2K 點嚟？包括我哋可以離線量度嘅所有 config 檔案，加埋一個估計嘅系統 overhead（~21K tokens）— 即係 system prompt、23+ 個內建 tool 定義同 MCP tool schemas，每次 API call 都會 load。
 
 但呢個仲只係**靜態**部分。以下呢啲 **runtime injections** 完全冇計埋：
 
@@ -40,11 +40,17 @@ Claude Code 每次啟動，都會先 load 一堆 config — CLAUDE.md、記憶�
 - **System reminders** — malware 警告、token 提醒同其他隱藏嘅 injections
 - **Conversation history** — 你嘅 messages、Claude 嘅回覆同所有 tool results 每次 API call 都重新發送
 
-所以你 session 做到一半嘅實際用量，遠遠超過 70.9K。你只係睇唔到。
+所以你 session 做到一半嘅實際用量，遠遠超過 69.2K。你只係睇唔到。
 
 ### 你嘅 config 擺錯晒位
 
 另一個問題：Claude Code 每次做嘢都會靜靜雞幫你 create 記憶、技能、MCP config、指令同規則，然後就 dump 落你當時所在嘅 scope。
+
+仲有，佢會靜靜雞喺唔同 scope 重複安裝 MCP server。你唔睇清楚根本唔會發現：
+
+![重複嘅 MCP 伺服器](docs/reloaded%20mcp%20form%20diff%20scope.png)
+
+Teams 裝咗兩次、Gmail 裝咗三次、Playwright 裝咗三次 — 每個副本每次 session 都嘥緊 token。Scope 標籤（`Global` / `user`）清楚標示咗每個重複項喺邊度，等你決定邊個留、邊個刪。
 
 結果就係：
 - 你想全域生效嘅偏好，困死咗喺一個 project 入面

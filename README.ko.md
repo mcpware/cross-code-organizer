@@ -20,13 +20,13 @@ Claude Code는 시작할 때 설정 파일들을 자동으로 미리 로드합�
 
 2주간 사용한 실제 프로젝트를 보세요:
 
-![Context Budget](docs/democontextbudged.png)
+![Context Budget](docs/CB.png)
 
-**70.9K tokens — 200K context window의 35.4%가 한 글자도 치기 전에 사라집니다.** 이 overhead만의 비용: Opus $1.06 USD / Sonnet $0.21 USD (세션당).
+**69.2K tokens — 200K context window의 34.6%가 한 글자도 치기 전에 사라집니다.** 이 overhead만의 비용: Opus $1.04 USD / Sonnet $0.21 USD (세션당).
 
-남은 64.5%는 대화, Claude 응답, tool results가 나눠 쓰게 됩니다. Context가 차면 찰수록 Claude 정확도가 떨어지는데, 이걸 **context rot**이라고 해요.
+남은 65.4%는 대화, Claude 응답, tool results가 나눠 쓰게 됩니다. Context가 차면 찰수록 Claude 정확도가 떨어지는데, 이걸 **context rot**이라고 해요.
 
-70.9K의 구성: 오프라인에서 측정 가능한 모든 config 파일의 token 합계 + 추정 시스템 overhead (~21K tokens). 시스템 overhead는 system prompt, 23+ 개 내장 tool 정의, MCP tool schemas로 매번 API call에서 로드돼요.
+69.2K의 구성: 오프라인에서 측정 가능한 모든 config 파일의 token 합계 + 추정 시스템 overhead (~21K tokens). 시스템 overhead는 system prompt, 23+ 개 내장 tool 정의, MCP tool schemas로 매번 API call에서 로드돼요.
 
 그런데 이건 **정적인** 부분만이에요. 아래 **runtime injections**은 포함되지 않았습니다:
 
@@ -35,11 +35,17 @@ Claude Code는 시작할 때 설정 파일들을 자동으로 미리 로드합�
 - **System reminders** — 맬웨어 경고, token 알림 등 숨겨진 injections
 - **Conversation history** — 메시지, Claude 응답, 모든 tool results가 매 API call마다 재전송
 
-세션 중반의 실제 사용량은 70.9K보다 훨씬 높아요. 그냥 안 보일 뿐이에요.
+세션 중반의 실제 사용량은 69.2K보다 훨씬 높아요. 그냥 안 보일 뿐이에요.
 
 ### 설정이 엉뚱한 scope에 흩어져 있어요
 
 또 하나의 문제: Claude Code는 작업하면서 메모리, 스킬, MCP config, commands, rules를 조용히 만들고, 현재 디렉토리에 맞는 scope에 넣어버려요.
+
+게다가 다른 scope에서 MCP 서버를 설정하면 같은 서버가 조용히 중복 설치돼요. 직접 확인하기 전까진 모릅니다:
+
+![중복된 MCP 서버](docs/reloaded%20mcp%20form%20diff%20scope.png)
+
+Teams가 2개, Gmail이 3개, Playwright가 3개 — 각 복사본이 매 세션마다 token을 낭비하고 있어요. scope 라벨(`Global` / `user`)이 각 중복이 어디 있는지 정확히 보여주니까, 뭘 남기고 뭘 지울지 판단할 수 있습니다.
 
 그 결과:
 - 모든 곳에서 쓰고 싶은 설정이 하나의 프로젝트에 갇힘
