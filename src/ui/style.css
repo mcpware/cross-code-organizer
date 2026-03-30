@@ -943,9 +943,6 @@ body {
 
 /* ── Context Budget Panel ───────────────────────────────────── */
 
-.inherit-toggle-btn { margin-left: auto; }
-.inherit-toggle-btn:hover { border-color: var(--accent); color: var(--accent-text); background: var(--accent-light); }
-.inherit-toggle-btn.active { border-color: var(--accent); color: var(--accent-text); background: var(--accent-light); }
 .ctx-budget-btn:hover { border-color: var(--accent); color: var(--accent-text); background: var(--accent-light); }
 .ib-global { color: var(--badge-user); }
 .ib-global::before { background: var(--badge-user); }
