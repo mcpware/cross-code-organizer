@@ -58,7 +58,6 @@ const ITEM_ICONS = {
 
 const SCOPE_ICONS = {
   global: "🌐",
-  workspace: "📂",
   project: "📂",
 };
 
