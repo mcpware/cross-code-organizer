@@ -248,13 +248,7 @@ function setupFilterBar() {
 
     const key = pill.dataset.filter;
     if (key === "all") {
-      if (activeFilters.size === 0 && getScopeById(selectedScopeId)?.id !== "global") {
-        // Already on All — toggle inherited from Global
-        showInherited = !showInherited;
-      } else {
-        activeFilters.clear();
-        showInherited = false;
-      }
+      activeFilters.clear();
     } else if (activeFilters.has(key)) {
       activeFilters.delete(key);
     } else {
@@ -628,10 +622,14 @@ function renderContentHeader() {
 
 function renderPills() {
   const container = document.getElementById("pills");
-  // Count items for the currently selected scope (not global counts)
-  const scopeItems = selectedScopeId
+  // Count items for the currently selected scope, plus Global if showInherited
+  let scopeItems = selectedScopeId
     ? (data?.items || []).filter((i) => i.scopeId === selectedScopeId)
     : data?.items || [];
+  if (showInherited && selectedScopeId && selectedScopeId !== "global") {
+    const globalItems = (data?.items || []).filter((i) => i.scopeId === "global");
+    scopeItems = [...scopeItems, ...globalItems];
+  }
   const scopeCounts = {};
   let scopeTotal = 0;
   for (const item of scopeItems) {
@@ -639,7 +637,7 @@ function renderPills() {
     scopeTotal++;
   }
   const pills = [
-    { key: "all", label: showInherited ? "All + Global" : "All", icon: showInherited ? "🌐" : "◌", count: scopeTotal },
+    { key: "all", label: "All", icon: "◌", count: scopeTotal },
     ...CATEGORY_ORDER.map((category) => {
       const config = CATEGORIES[category] || { icon: "📄", filterLabel: capitalize(category) };
       return {
@@ -1045,6 +1043,13 @@ function setupContextBudget() {
 
   document.getElementById("ctxBudgetClose").addEventListener("click", closeContextBudget);
 
+  document.getElementById("inheritToggleBtn")?.addEventListener("click", () => {
+    const scope = getScopeById(selectedScopeId);
+    if (!scope || scope.id === "global") return;
+    showInherited = !showInherited;
+    document.getElementById("inheritToggleBtn").classList.toggle("active", showInherited);
+    renderAll();
+  });
 }
 
 function openContextBudget(scopeId) {
