@@ -154,7 +154,7 @@ function setupScopeNotice() {
   if (!tree) return;
   const notice = document.createElement("div");
   notice.className = "scope-notice";
-  notice.innerHTML = `<span class="scope-notice-dismiss" id="scopeNoticeDismiss">✕</span><strong>Scope update:</strong> Claude Code now has two scopes — <strong>Global</strong> and <strong>Project</strong>. All projects inherit directly from Global only. There is no intermediate inheritance between projects.`;
+  notice.innerHTML = `<span class="scope-notice-dismiss" id="scopeNoticeDismiss">✕</span><strong>How scopes work:</strong> Claude Code has two scopes — <strong>Global</strong> and <strong>Project</strong>. Every project inherits directly from Global only. Sibling or nested projects do not inherit from each other.`;
   tree.parentElement.insertBefore(notice, tree);
   document.getElementById("scopeNoticeDismiss").addEventListener("click", () => {
     localStorage.setItem(NOTICE_KEY, "1");
@@ -222,7 +222,6 @@ function setupSidebarTree() {
     if (!hdr) return;
     selectedScopeId = hdr.dataset.scopeId;
     showInherited = false;
-    document.getElementById("inheritToggleBtn")?.classList.remove("active");
     expandScopePath(selectedScopeId);
     if (isContextBudgetOpen()) {
       openContextBudget(selectedScopeId);
@@ -249,7 +248,13 @@ function setupFilterBar() {
 
     const key = pill.dataset.filter;
     if (key === "all") {
-      activeFilters.clear();
+      if (activeFilters.size === 0 && getScopeById(selectedScopeId)?.id !== "global") {
+        // Already on All — toggle inherited from Global
+        showInherited = !showInherited;
+      } else {
+        activeFilters.clear();
+        showInherited = false;
+      }
     } else if (activeFilters.has(key)) {
       activeFilters.delete(key);
     } else {
@@ -634,7 +639,7 @@ function renderPills() {
     scopeTotal++;
   }
   const pills = [
-    { key: "all", label: "All", icon: "◌", count: scopeTotal },
+    { key: "all", label: showInherited ? "All + Global" : "All", icon: showInherited ? "🌐" : "◌", count: scopeTotal },
     ...CATEGORY_ORDER.map((category) => {
       const config = CATEGORIES[category] || { icon: "📄", filterLabel: capitalize(category) };
       return {
@@ -1040,13 +1045,6 @@ function setupContextBudget() {
 
   document.getElementById("ctxBudgetClose").addEventListener("click", closeContextBudget);
 
-  document.getElementById("inheritToggleBtn").addEventListener("click", () => {
-    const scope = getScopeById(selectedScopeId);
-    if (!scope || scope.id === "global") return;
-    showInherited = !showInherited;
-    document.getElementById("inheritToggleBtn").classList.toggle("active", showInherited);
-    renderMainContent();
-  });
 }
 
 function openContextBudget(scopeId) {
