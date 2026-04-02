@@ -282,6 +282,10 @@ async function handleRequest(req, res) {
             // We count the <available_skills> format since that's the primary injection.
             // The Skill tool boilerplate (~430 tokens) is added as a constant below.
             //
+            // ccsrc match (analyzeContext.ts): skills context cost = name + description
+            // + whenToUse frontmatter fields only. The full SKILL.md body is NOT loaded
+            // into context until the skill is invoked via the Skill tool.
+            //
             // Read SKILL.md and extract the frontmatter description field.
             const skillMdPath = join(item.path, "SKILL.md");
             try {
@@ -422,6 +426,14 @@ async function handleRequest(req, res) {
     // Claude Code deduplicates by name (priority: local > project > user),
     // so we count unique names, not total entries.
     // Filter out disabled servers — Claude Code doesn't load them.
+
+    // ccsrc: TOOL_TOKEN_COUNT_OVERHEAD — subtracted once per bulk API call
+    // for tool definitions. This is a fixed overhead that gets deducted.
+    const MCP_TOOL_OVERHEAD = 500;
+    // ccsrc: ~90% of MCP tool tokens are deferred via ToolSearchTool when
+    // the number of tools exceeds the threshold (~10% of context budget).
+    const MCP_DEFERRED_PCT = 0.9;
+
     const allMcpItems = cachedData.items.filter(
       i => i.category === "mcp" &&
         (i.scopeId === scopeId || parentIds.includes(i.scopeId)) &&
@@ -430,7 +442,7 @@ async function handleRequest(req, res) {
     const uniqueMcpNames = new Set(allMcpItems.map(i => i.name));
     const mcpServerCount = allMcpItems.length; // total entries (for display)
     const mcpUniqueCount = uniqueMcpNames.size; // unique names (for estimation)
-    const mcpToolSchemaEstimate = mcpUniqueCount * 3100;
+    const mcpToolSchemaEstimate = Math.max(0, mcpUniqueCount * 3100 - MCP_TOOL_OVERHEAD);
 
     // CLAUDE.md injection wrapper (~100 tokens for <system-reminder> tags + headers).
     // Small enough that precision doesn't matter.
