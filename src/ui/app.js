@@ -82,6 +82,10 @@ let mcpDisabledScopeId = null;   // which scope the disabled list was loaded for
 let lastBackupFolder = "~/.claude-backups/latest";
 let doctorReport = null;
 let doctorMigrationPreview = null;
+let runtimeWorkspaceReport = null;
+let runtimePlacementDraft = null;
+let runtimeDidDrag = false;
+let runtimePointerDrag = null;
 
 const ALL_MEMORIES_SCOPE_ID = "virtual:all-memories";
 
@@ -359,7 +363,7 @@ async function switchHarness(harnessId) {
   renderAll();
 }
 
-const SCOPE_NOTICE_DISMISSED_KEY = "cco-scope-notice-v1-dismissed";
+const SCOPE_NOTICE_DISMISSED_KEY = "cco-scope-notice-v2-dismissed";
 
 function isScopeNoticeDismissed() {
   return localStorage.getItem(SCOPE_NOTICE_DISMISSED_KEY) === "1";
@@ -396,9 +400,9 @@ function updateScopeNotice() {
     return;
   }
   const effectiveCopy = hasCapability("effective")
-    ? `Use <strong>✦ Show Effective</strong> to see what actually applies in each project. Hover any category pill for its specific rule.`
-    : `Categories are shown from the selected scope. Some categories are inventory-only because this harness does not expose project inheritance rules for them.`;
-  notice.innerHTML = `<span class="scope-notice-dismiss" id="scopeNoticeDismiss">✕</span><strong>How ${esc(getHarnessShortName())} scopes work:</strong> Different categories can have different scope rules. ${effectiveCopy}`;
+    ? `<strong>Show Effective</strong> resolves inherited config for this project.`
+    : `This harness exposes inventory here, but not a verified inheritance model.`;
+  notice.innerHTML = `<span class="scope-notice-dismiss" id="scopeNoticeDismiss">✕</span><strong>Config scope and runtime ownership are different.</strong> This tree shows where ${esc(getHarnessShortName())} reads configuration. ${effectiveCopy} <strong>MCP Pools</strong> shows whether running MCPs are shared once or copied per session.`;
   document.getElementById("scopeNoticeDismiss")?.addEventListener("click", dismissScopeNotice);
 }
 
@@ -421,6 +425,7 @@ function setupUi() {
   setupResizers();
   setupSecurityScan();
   setupMcpControls();
+  setupRuntimeWorkspace();
   setupHarnessDoctor();
 }
 
@@ -4963,6 +4968,313 @@ function doctorFormatAge(seconds) {
   return `${Math.floor(seconds / 86400)}d ${Math.floor((seconds % 86400) / 3600)}h`;
 }
 
+function runtimeWorkspaceLoadingMarkup() {
+  return `<div class="runtime-workspace-loading" aria-label="Sampling local runtime">
+    <span></span><span></span><span></span>
+  </div>`;
+}
+
+function runtimeHarnessMark(harness) {
+  const marks = { claude: "CL", codex: "CX", opencode: "OC", dsh: "DS" };
+  return marks[harness] || String(harness || "AI").slice(0, 2).toUpperCase();
+}
+
+function runtimePercent(value, maximum) {
+  if (!Number.isFinite(Number(value)) || !Number.isFinite(Number(maximum)) || Number(maximum) <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.round((Number(value) / Number(maximum)) * 100)));
+}
+
+function closeRuntimeWorkspace() {
+  document.getElementById("app")?.classList.remove("runtime-workspace-open");
+  document.getElementById("runtimeWorkspace")?.classList.add("hidden");
+  const button = document.getElementById("runtimeMapBtn");
+  button?.classList.remove("active");
+  button?.setAttribute("aria-expanded", "false");
+}
+
+function openRuntimeWorkspace() {
+  closeHarnessDoctor();
+  document.getElementById("app")?.classList.add("runtime-workspace-open");
+  document.getElementById("runtimeWorkspace")?.classList.remove("hidden");
+  const button = document.getElementById("runtimeMapBtn");
+  button?.classList.add("active");
+  button?.setAttribute("aria-expanded", "true");
+  loadRuntimeWorkspace();
+}
+
+function runtimeServerKey(server) {
+  return String(server?.identity || server?.name || "unknown");
+}
+
+function initializeRuntimePlacement(report) {
+  const shared = report?.topology?.sharedRuntimes?.[0];
+  runtimePlacementDraft = {
+    common: (shared?.servers || []).map(server => ({ ...server })),
+    isolated: [],
+  };
+}
+
+function runtimePoolChip(server, pool) {
+  const target = pool === "common" ? "isolated copies" : "Common Pool";
+  const policyLabel = server.policy === "isolate" ? "isolate suggested" : server.policy === "review" ? "review" : "share safe";
+  return `<button class="rtw-pool-chip" type="button" data-server-id="${esc(runtimeServerKey(server))}" data-pool="${esc(pool)}" data-policy="${esc(server.policy)}" title="Move ${esc(server.name)} to ${target}. ${esc(server.reason || "")}">
+    <span>${esc(server.name)}</span><small>${esc(policyLabel)}</small><i aria-hidden="true">⋮⋮</i>
+  </button>`;
+}
+
+function moveRuntimeServer(serverId, targetPool) {
+  if (!runtimePlacementDraft || !runtimeWorkspaceReport) return;
+  const sourcePool = targetPool === "common" ? "isolated" : "common";
+  const source = runtimePlacementDraft[sourcePool];
+  const index = source.findIndex(server => runtimeServerKey(server) === serverId);
+  if (index < 0) return;
+  const [server] = source.splice(index, 1);
+  runtimePlacementDraft[targetPool].push(server);
+  runtimePlacementDraft[targetPool].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  renderRuntimeWorkspace(runtimeWorkspaceReport);
+}
+
+function renderRuntimeWorkspace(report) {
+  runtimeWorkspaceReport = report;
+  if (!runtimePlacementDraft) initializeRuntimePlacement(report);
+  const body = document.getElementById("runtimeWorkspaceBody");
+  const topology = report?.topology || {};
+  const sessions = [...(topology.sessions || [])].sort((a, b) => Number(b.memoryBytes || 0) - Number(a.memoryBytes || 0));
+  const sharedRuntimes = topology.sharedRuntimes || [];
+  const shared = sharedRuntimes[0] || null;
+  const runtime = report.runtime || {};
+  const inventory = report.inventory || {};
+  const resources = report.resources || {};
+  const findings = report.findings || [];
+  const connectedSessionIds = new Set(sharedRuntimes.flatMap(item => (item.connectedSessions || []).map(session => session.id)));
+  const commonServers = runtimePlacementDraft.common;
+  const isolatedServers = runtimePlacementDraft.isolated;
+  const suggestedIsolation = commonServers.filter(server => server.policy === "isolate");
+  const plannedCopies = isolatedServers.length * sessions.length;
+  const memoryLimit = resources.memoryHighBytes || resources.memoryMaxBytes;
+  const memoryPercent = runtimePercent(resources.memoryBytes, memoryLimit);
+  const taskPercent = runtimePercent(resources.taskCount, resources.taskMax);
+  const gatewayHealthy = report.detected && runtime.status === "healthy";
+  const stagedCount = isolatedServers.length;
+
+  const sessionCards = sessions.length ? sessions.map((session, index) => {
+    const directServers = session.mcpServers || [];
+    const liveTraffic = connectedSessionIds.has(session.id);
+    const attention = session.attention || [];
+    return `<article class="rtw-agent-card" data-harness="${esc(session.harness)}" style="--i:${Math.min(index, 5)}">
+      <header>
+        <span class="rtw-harness-mark">${esc(runtimeHarnessMark(session.harness))}</span>
+        <div><b>${esc(session.label)}</b><span>${esc(session.state)} · ${doctorFormatAge(session.ageSeconds)}</span></div>
+        <span class="rtw-traffic-state" data-live="${liveTraffic ? "true" : "false"}"><i></i>${liveTraffic ? "active now" : "no request sampled"}</span>
+      </header>
+      <div class="rtw-common-access"><span>Common Pool</span><b>${commonServers.length} shared MCPs</b></div>
+      <div class="rtw-private-copies">
+        <span>Private copies</span>
+        <div>${isolatedServers.map(server => `<em data-planned="true">${esc(server.name)}</em>`).join("")}${directServers.map(server => `<em data-planned="false" title="Detected direct process">${esc(server.name)}</em>`).join("") || `<small>${isolatedServers.length ? "" : "None"}</small>`}</div>
+      </div>
+      <footer>
+        <span>${doctorFormatBytes(session.memoryBytes)} · ${session.processCount} processes</span>
+        <div>${attention.map(flag => `<span class="rtw-attention" data-flag="${esc(flag)}">${flag === "high-memory" ? "high memory" : "long-lived"}</span>`).join("")}</div>
+        <button class="rtw-stop-btn" type="button" data-session-id="${esc(session.id)}" data-session-label="${esc(session.label)}"${session.controllable ? "" : " disabled title=\"CCO is running inside this session\""}>Stop</button>
+      </footer>
+    </article>`;
+  }).join("") : `<div class="rtw-empty-state"><b>No live coding-agent sessions detected</b><span>Start a supported coding agent to see how pool placement fans out.</span></div>`;
+
+  body.innerHTML = `
+    <div class="rtw-layout rtw-layout-pools">
+      <div class="rtw-primary">
+        <section class="rtw-pool-canvas" aria-label="MCP deployment pools">
+          <div class="rtw-canvas-intro">
+            <div><span class="rtw-section-index">01</span><div><h2>One shared pool. Private copies only where needed.</h2><p>Drag an MCP between the two pools. Click any MCP for the same action without dragging.</p></div></div>
+            <span class="rtw-preview-label">Planning preview · runtime unchanged</span>
+          </div>
+
+          <section class="rtw-common-zone rtw-drop-zone" data-pool="common" aria-label="Common Pool drop zone">
+            <header>
+              <div class="rtw-pool-title"><span class="rtw-pool-symbol">∞</span><div><span>Runs once</span><h3>Common Pool</h3><p>Every live session shares the same running MCP processes.</p></div></div>
+              <div class="rtw-pool-status"><span data-healthy="${gatewayHealthy ? "true" : "false"}"><i></i>${gatewayHealthy ? "Healthy" : "Unavailable"}</span><b>${commonServers.length}</b><small>MCPs</small></div>
+            </header>
+            <div class="rtw-chip-field">${commonServers.length ? commonServers.map(server => runtimePoolChip(server, "common")).join("") : `<div class="rtw-pool-empty">Drop MCPs here to run one shared copy.</div>`}</div>
+            <footer><span>${resources.memoryBytes == null ? "Footprint unavailable" : `${doctorFormatBytes(resources.memoryBytes)} across ${resources.processCount ?? "—"} processes`}</span><span>${inventory.enabledCount ?? shared?.serverCount ?? 0} detected in the live pool</span></footer>
+          </section>
+
+          <div class="rtw-shared-bus" aria-hidden="true"><span>one shared connection</span><i></i></div>
+          <div class="rtw-session-fan" style="--session-count:${Math.max(1, sessions.length)}">${sessionCards}</div>
+          <div class="rtw-isolated-bus" aria-hidden="true"><i></i><span>${isolatedServers.length ? `${isolatedServers.length} MCP${isolatedServers.length === 1 ? "" : "s"} copied into every session` : "private copy lane"}</span></div>
+
+          <section class="rtw-isolated-zone rtw-drop-zone" data-pool="isolated" aria-label="Isolated per session drop zone">
+            <header>
+              <div class="rtw-pool-title"><span class="rtw-pool-symbol">×${Math.max(1, sessions.length)}</span><div><span>Runs per session</span><h3>Isolated per session</h3><p>Each live session gets its own process and private state.</p></div></div>
+              <div class="rtw-isolated-actions">
+                ${suggestedIsolation.length ? `<button class="rtw-suggest-btn" id="runtimeSuggestIsolation" type="button">Preview ${suggestedIsolation.length} suggested move${suggestedIsolation.length === 1 ? "" : "s"}</button>` : ""}
+                <div class="rtw-pool-status"><b>${isolatedServers.length}</b><small>templates</small><strong>${plannedCopies} copies</strong></div>
+              </div>
+            </header>
+            <div class="rtw-chip-field">${isolatedServers.length ? isolatedServers.map(server => runtimePoolChip(server, "isolated")).join("") : `<div class="rtw-pool-empty"><b>Drop an MCP here</b><span>CCO will plan one private copy for each of the ${sessions.length || 0} live sessions.</span></div>`}</div>
+          </section>
+
+          <div class="rtw-plan-bar" data-visible="${stagedCount ? "true" : "false"}">
+            <div><b>${stagedCount} placement change${stagedCount === 1 ? "" : "s"} staged</b><span>${commonServers.length} shared processes · ${plannedCopies} planned private copies · nothing applied</span></div>
+            <button id="runtimeResetPlan" type="button">Reset preview</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="rtw-inspector" aria-label="Pool impact and findings">
+        <section class="rtw-inspector-section rtw-impact-section">
+          <header><span>Pool impact</span><b>${sessions.length} sessions</b></header>
+          <div class="rtw-impact-equation"><span>${commonServers.length}<small>run once</small></span><i>+</i><span>${isolatedServers.length} × ${sessions.length}<small>private copies</small></span><i>=</i><strong>${commonServers.length + plannedCopies}<small>planned instances</small></strong></div>
+        </section>
+        <section class="rtw-inspector-section rtw-pressure-section">
+          <header><span>Live pressure</span><b>${resources.processCount ?? "—"} processes</b></header>
+          <div class="rtw-resource-row"><div><span>Memory</span><b>${resources.memoryBytes == null ? "Unavailable" : doctorFormatBytes(resources.memoryBytes)}</b></div><div class="rtw-resource-track"><i style="width:${memoryPercent}%" data-level="${memoryPercent >= 80 ? "high" : memoryPercent >= 60 ? "medium" : "normal"}"></i></div><small>${memoryLimit ? `${memoryPercent}% of high limit` : "limit unavailable"}</small></div>
+          <div class="rtw-resource-row"><div><span>Tasks</span><b>${resources.taskCount ?? "—"} / ${resources.taskMax ?? "—"}</b></div><div class="rtw-resource-track"><i style="width:${taskPercent}%" data-level="${taskPercent >= 80 ? "high" : taskPercent >= 60 ? "medium" : "normal"}"></i></div><small>${resources.taskMax ? `${taskPercent}% of task limit` : "limit unavailable"}</small></div>
+        </section>
+        <section class="rtw-inspector-section">
+          <header><span>Findings</span><b>${findings.length}</b></header>
+          <div class="rtw-findings">${findings.length ? findings.map(finding => `<article data-severity="${esc(finding.severity)}"><span class="rtw-finding-marker"></span><div><b>${esc(finding.title)}</b><p>${esc(finding.detail)}</p></div></article>`).join("") : `<div class="rtw-side-empty">No runtime pressure or exposure findings.</div>`}</div>
+        </section>
+        <section class="rtw-inspector-section rtw-privacy-section">
+          <header><span>Local inspection</span><b>Values hidden</b></header>
+          <p>Pool names, counts, and resource totals stay local. Credential values, prompts, and tool payloads never appear here.</p>
+        </section>
+      </aside>
+    </div>`;
+
+  const badge = document.getElementById("runtimeMapBadge");
+  if (badge) {
+    badge.textContent = sessions.length;
+    badge.classList.toggle("hidden", sessions.length === 0);
+    badge.title = `${sessions.length} live agent session${sessions.length === 1 ? "" : "s"}`;
+  }
+}
+
+async function stopRuntimeWorkspaceSession(button) {
+  const sessionId = button.dataset.sessionId;
+  const label = button.dataset.sessionLabel || "this session";
+  if (!sessionId || !confirm(`Stop ${label}?\n\nCCO will recheck the process identity, then send SIGTERM so the harness can shut down gracefully.`)) return;
+  button.disabled = true;
+  try {
+    const result = await fetchJson(apiUrl("/api/runtime/session/stop"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, confirmation: sessionId }),
+    });
+    if (!result.ok) throw new Error(result.error || "Session could not be stopped");
+    toast(result.message || "Stop signal sent");
+    setTimeout(() => loadRuntimeWorkspace(), 800);
+  } catch (error) {
+    button.disabled = false;
+    toast(error.message || "Session could not be stopped", true);
+  }
+}
+
+async function loadRuntimeWorkspace() {
+  const body = document.getElementById("runtimeWorkspaceBody");
+  const refresh = document.getElementById("runtimeRefreshBtn");
+  const sampledAt = document.getElementById("runtimeSampledAt");
+  body.innerHTML = runtimeWorkspaceLoadingMarkup();
+  refresh.disabled = true;
+  refresh.textContent = "Sampling…";
+  sampledAt.textContent = "Sampling local processes";
+  try {
+    const report = await fetchJson(apiUrl("/api/runtime-doctor"));
+    if (!report?.ok) throw new Error(report?.error || "Runtime inspection failed");
+    runtimePlacementDraft = null;
+    renderRuntimeWorkspace(report);
+    sampledAt.textContent = `Sampled ${new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date())}`;
+  } catch (error) {
+    runtimeWorkspaceReport = null;
+    body.innerHTML = `<div class="rtw-load-error"><span>Runtime unavailable</span><b>${esc(error.message || "Runtime inspection failed")}</b><p>No process was changed. You can retry the local snapshot.</p><button class="export-btn" id="runtimeRetryBtn" type="button">Try again</button></div>`;
+    document.getElementById("runtimeRetryBtn")?.addEventListener("click", loadRuntimeWorkspace);
+    sampledAt.textContent = "Snapshot failed";
+  } finally {
+    refresh.disabled = false;
+    refresh.textContent = "Refresh snapshot";
+  }
+}
+
+function setupRuntimeWorkspace() {
+  const body = document.getElementById("runtimeWorkspaceBody");
+  document.getElementById("runtimeMapBtn")?.addEventListener("click", () => {
+    const workspace = document.getElementById("runtimeWorkspace");
+    if (workspace?.classList.contains("hidden")) openRuntimeWorkspace();
+    else closeRuntimeWorkspace();
+  });
+  document.getElementById("runtimeWorkspaceClose")?.addEventListener("click", closeRuntimeWorkspace);
+  document.getElementById("runtimeRefreshBtn")?.addEventListener("click", loadRuntimeWorkspace);
+  body?.addEventListener("click", event => {
+    const stopButton = event.target.closest(".rtw-stop-btn");
+    if (stopButton) return stopRuntimeWorkspaceSession(stopButton);
+    if (event.target.closest("#runtimeResetPlan")) {
+      initializeRuntimePlacement(runtimeWorkspaceReport);
+      return renderRuntimeWorkspace(runtimeWorkspaceReport);
+    }
+    if (event.target.closest("#runtimeSuggestIsolation")) {
+      const suggestions = runtimePlacementDraft.common.filter(server => server.policy === "isolate");
+      runtimePlacementDraft.common = runtimePlacementDraft.common.filter(server => server.policy !== "isolate");
+      runtimePlacementDraft.isolated = [...runtimePlacementDraft.isolated, ...suggestions]
+        .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+      return renderRuntimeWorkspace(runtimeWorkspaceReport);
+    }
+    const chip = event.target.closest(".rtw-pool-chip");
+    if (chip && !runtimeDidDrag) {
+      moveRuntimeServer(chip.dataset.serverId, chip.dataset.pool === "common" ? "isolated" : "common");
+    }
+  });
+  body?.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    const chip = event.target.closest(".rtw-pool-chip");
+    if (!chip) return;
+    runtimePointerDrag = {
+      id: chip.dataset.serverId,
+      pool: chip.dataset.pool,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      active: false,
+      chip,
+    };
+  });
+  body?.addEventListener("pointermove", event => {
+    if (!runtimePointerDrag || event.pointerId !== runtimePointerDrag.pointerId) return;
+    const distance = Math.hypot(event.clientX - runtimePointerDrag.startX, event.clientY - runtimePointerDrag.startY);
+    if (!runtimePointerDrag.active && distance < 6) return;
+    if (!runtimePointerDrag.active) {
+      runtimePointerDrag.active = true;
+      runtimeDidDrag = true;
+      runtimePointerDrag.chip.classList.add("dragging");
+      runtimePointerDrag.chip.setPointerCapture?.(event.pointerId);
+    }
+    event.preventDefault();
+    const hovered = document.elementFromPoint(event.clientX, event.clientY)?.closest(".rtw-drop-zone");
+    body.querySelectorAll(".rtw-drop-zone.drag-over").forEach(zone => {
+      if (zone !== hovered) zone.classList.remove("drag-over");
+    });
+    if (hovered && hovered.dataset.pool !== runtimePointerDrag.pool) hovered.classList.add("drag-over");
+  });
+  const finishPointerDrag = event => {
+    if (!runtimePointerDrag || event.pointerId !== runtimePointerDrag.pointerId) return;
+    const drag = runtimePointerDrag;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".rtw-drop-zone");
+    drag.chip.classList.remove("dragging");
+    body.querySelectorAll(".rtw-drop-zone.drag-over").forEach(zone => zone.classList.remove("drag-over"));
+    runtimePointerDrag = null;
+    if (drag.active && target && target.dataset.pool !== drag.pool) {
+      moveRuntimeServer(drag.id, target.dataset.pool);
+    }
+    if (drag.active) setTimeout(() => { runtimeDidDrag = false; }, 0);
+  };
+  body?.addEventListener("pointerup", finishPointerDrag);
+  body?.addEventListener("pointercancel", finishPointerDrag);
+  document.getElementById("sidebarTree")?.addEventListener("click", event => {
+    if (event.target.closest(".s-scope-hdr")) closeRuntimeWorkspace();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !document.getElementById("runtimeWorkspace")?.classList.contains("hidden")) closeRuntimeWorkspace();
+  });
+}
+
 function closeHarnessDoctor() {
   document.getElementById("doctorModal")?.classList.add("hidden");
 }
@@ -5106,7 +5418,7 @@ function renderRuntimeDoctor(report) {
   const sharedCards = sharedRuntimes.length ? sharedRuntimes.map(shared => `
     <article class="runtime-shared-card">
       <div class="runtime-session-head">
-        <div><b>${esc(shared.name)}</b><span>shared runtime · ${shared.serverCount} servers</span></div>
+        <div><b>Common Pool</b><span>shared runtime · ${shared.serverCount} servers</span></div>
         <strong>${shared.memoryBytes === null ? "—" : doctorFormatBytes(shared.memoryBytes)}</strong>
       </div>
       <div class="runtime-shared-links">
@@ -5117,7 +5429,7 @@ function renderRuntimeDoctor(report) {
       <div class="runtime-mcp-list">
         ${(shared.servers || []).map(server => `<span class="runtime-mcp-chip" data-policy="${esc(server.policy)}" title="${esc(server.reason)}">${esc(server.name)} <small>${esc(server.policy)}</small></span>`).join("")}
       </div>
-    </article>`).join("") : `<div class="doctor-empty">1MCP is not running. Direct session processes are still mapped above.</div>`;
+    </article>`).join("") : `<div class="doctor-empty">The Common Pool is not running. Direct session processes are still mapped above.</div>`;
 
   const duplicateHtml = duplicates.length ? `
     <div class="runtime-duplicate-list">
@@ -5135,7 +5447,7 @@ function renderRuntimeDoctor(report) {
     <div class="runtime-session-grid">${sessionCards}</div>
     <div class="runtime-subheading"><b>Duplicate direct MCPs</b><span>Same configured server running once per session</span></div>
     ${duplicateHtml}
-    <div class="runtime-subheading"><b>Shared runtime</b><span>1MCP process group and live client evidence</span></div>
+    <div class="runtime-subheading"><b>Common Pool</b><span>Shared process group and live client evidence</span></div>
     <div class="runtime-shared-grid">${sharedCards}</div>
     <div class="runtime-intent-row">
       <div><b>IntentProbe runtime security</b><span>Tool definitions, inputs, and responses at event boundaries</span></div>
@@ -5147,7 +5459,7 @@ function renderRuntimeDoctor(report) {
       </div>
     </div>
     ${report.detected ? `<div class="doctor-runtime-head">
-      <div><b>${esc(runtime.name || "Shared MCP")}${runtime.version ? ` ${esc(runtime.version)}` : ""}</b><span class="doctor-runtime-status" data-status="${esc(runtime.status || "running")}">${esc(runtime.status || "running")}</span></div>
+      <div><b>Common Pool${runtime.version ? ` · engine ${esc(runtime.version)}` : ""}</b><span class="doctor-runtime-status" data-status="${esc(runtime.status || "running")}">${esc(runtime.status || "running")}</span></div>
       <span>${esc(runtime.host || "loopback")}:${Number(runtime.port || 0)}</span>
     </div>
     <div class="doctor-runtime-grid">

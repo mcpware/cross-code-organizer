@@ -192,7 +192,7 @@ export function buildRuntimeFindings(report) {
   if (!features.lazyLoading && inventory.enabledCount >= 10) {
     findings.push({
       code: "lazy-loading-off", severity: "info", title: "Lazy tool loading is off",
-      detail: `${inventory.enabledCount} upstream servers load into the shared runtime. 1MCP lazy loading can reduce the tool schema surface exposed to each agent session.`,
+      detail: `${inventory.enabledCount} upstream servers load into the Common Pool. Lazy loading can reduce the tool schema surface exposed to each agent session.`,
     });
   }
   return findings;
