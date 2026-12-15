@@ -3918,6 +3918,68 @@ test.describe('Harness Doctor control plane', () => {
     expect(result.error).toMatch(process.platform === 'linux' ? /ended or changed identity/ : /Linux only/);
   });
 
+  test('MCP Pools visualizes shared and per-session placement with drag and drop', async ({ page }) => {
+    const errors = [];
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.route('**/api/runtime-doctor**', route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        detected: true,
+        runtime: { name: '1MCP', status: 'healthy', version: '0.32.2', host: '127.0.0.1', port: 3050, healthyServers: 2 },
+        inventory: { enabledCount: 2 },
+        resources: { memoryBytes: 536870912, memoryHighBytes: 1073741824, processCount: 4, taskCount: 18, taskMax: 64 },
+        features: { asyncLoading: true, lazyLoading: false, configReload: true, sessionPersistence: true },
+        topology: {
+          sessions: [{
+            id: 'claude:101:202', harness: 'claude', label: 'Claude Code #1', pid: 101,
+            state: 'sleeping', ageSeconds: 600, memoryBytes: 268435456, processCount: 2,
+            threadCount: 12, controllable: true, attention: [],
+            mcpServers: [{ name: 'deja', policy: 'shared-candidate', reason: 'Review before sharing.', instanceCount: 1 }],
+          }],
+          sharedRuntimes: [{
+            id: '1mcp', name: '1MCP', serverCount: 2, connectedSessions: [{ id: 'claude:101:202', label: 'Claude Code #1' }],
+            servers: [
+              { name: 'deja', policy: 'shared-candidate', reason: 'Review before sharing.' },
+              { name: 'playwright', policy: 'isolate', reason: 'Mutable browser state.' },
+            ],
+          }],
+          duplicateDirectMcps: [],
+        },
+        findings: [{ severity: 'medium', title: 'Runtime task count is approaching its limit', detail: 'Review task pressure.' }],
+        intentProbe: { installed: false, daemonRunning: false, hookConfigured: false, receiptIngestion: 'not-connected' },
+      }),
+    }));
+
+    await page.goto(env.baseURL);
+    await page.locator('#loading').waitFor({ state: 'hidden' });
+    await page.locator('#runtimeMapBtn').click();
+
+    await expect(page.locator('#runtimeWorkspace')).toBeVisible();
+    await expect(page.locator('#runtimeWorkspaceTitle')).toHaveText('MCP Pools');
+    await expect(page.locator('.rtw-agent-card')).toHaveCount(1);
+    await expect(page.locator('.rtw-agent-card')).toContainText('Claude Code #1');
+    await expect(page.locator('.rtw-agent-card')).toContainText('2 shared MCPs');
+    await expect(page.locator('.rtw-common-zone')).toContainText('deja');
+    await expect(page.locator('.rtw-common-zone')).toContainText('playwright');
+    await expect(page.locator('#runtimeWorkspace')).not.toContainText('1MCP');
+    await expect(page.locator('.rtw-findings')).toContainText('Runtime task count');
+    await expect(page.locator('#runtimeMapBadge')).toHaveText('1');
+    await expect(page.locator('#mainContent')).not.toBeVisible();
+
+    await page.locator('.rtw-common-zone .rtw-pool-chip', { hasText: 'playwright' }).dragTo(page.locator('.rtw-isolated-zone'));
+    await expect(page.locator('.rtw-isolated-zone')).toContainText('playwright');
+    await expect(page.locator('.rtw-agent-card .rtw-private-copies')).toContainText('playwright');
+    await expect(page.locator('.rtw-plan-bar')).toHaveAttribute('data-visible', 'true');
+    await expect(page.locator('.rtw-impact-equation')).toContainText('1 × 1');
+    expect(errors).toEqual([]);
+
+    await page.locator('#runtimeWorkspaceClose').click();
+    await expect(page.locator('#runtimeWorkspace')).not.toBeVisible();
+    await expect(page.locator('#mainContent')).toBeVisible();
+  });
+
   test('Harness Doctor modal renders score, context, migration, and privacy controls', async ({ page }) => {
     const errors = [];
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -3929,7 +3991,7 @@ test.describe('Harness Doctor control plane', () => {
     await expect(page.locator('#doctorContextMap .doctor-map-node[data-relation="direct"]')).toHaveCount(1);
     await expect(page.locator('#doctorRuntime')).toBeVisible();
     await expect(page.locator('#doctorRuntime')).toContainText(/Live agent sessions/);
-    await expect(page.locator('#doctorRuntime')).toContainText(/1MCP is not running|enabled servers/);
+    await expect(page.locator('#doctorRuntime')).toContainText(/Common Pool is not running|enabled servers/);
     await expect(page.locator('#doctorRuntime')).toContainText(/IntentProbe runtime security/);
     await expect(page.locator('#doctorMigrationTarget option')).toHaveCount(3);
     await expect(page.locator('#doctorMigrationTarget option[value="dsh"]')).toHaveCount(1);
