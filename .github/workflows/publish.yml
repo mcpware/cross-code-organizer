@@ -20,11 +20,10 @@ jobs:
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "24"
-          registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
 
       - name: Install OIDC-capable npm CLI
-        run: npm install --global npm@11.6.2
+        run: npm install --global npm@11.21.3
 
       - name: Install dependencies
         run: |
@@ -51,6 +50,12 @@ jobs:
 
       - name: Run end-to-end tests
         run: npm test
+
+      - name: Smoke test the packed CLI with an isolated home
+        run: |
+          tarball=$(npm pack --silent --pack-destination "$RUNNER_TEMP")
+          npm install --prefix "$RUNNER_TEMP/installed" --ignore-scripts "$RUNNER_TEMP/$tarball"
+          node tests/pw-published-smoke.cjs "$RUNNER_TEMP/installed/node_modules/@mcpware/cross-code-organizer/bin/cli.mjs"
 
       - name: Check if version already published
         id: check

@@ -14,12 +14,12 @@ Launch the Cross-Code Organizer (CCO) dashboard to visually manage all your cust
 1. Run the organizer server:
 
 ```bash
-npx @mcpware/cross-code-organizer@latest $ARGUMENTS
+npx @mcpware/cross-code-organizer@0.20.1
 ```
 
-2. Tell the user the dashboard is opening in their browser at `http://localhost:3847` (or the next available port).
+2. If the user supplied a port, append only `--port` and its numeric value to the command above.
 
-3. If the user provides `--port <number>`, pass it through as the argument.
+3. Tell the user the exact dashboard URL printed by CCO. The default port may be busy.
 
 ## What this does
 

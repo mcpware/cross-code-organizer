@@ -6,12 +6,12 @@
     "url": "https://github.com/mcpware/cross-code-organizer",
     "source": "github"
   },
-  "version": "0.20.0",
+  "version": "0.20.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@mcpware/cross-code-organizer",
-      "version": "0.20.0",
+      "version": "0.20.1",
       "transport": {
         "type": "stdio"
       }

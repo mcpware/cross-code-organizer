@@ -1,6 +1,6 @@
 {
   "name": "cross-code-organizer",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "Inspect and organize Claude Code memories, skills, MCP servers, hooks, and project context from a local dashboard",
   "author": {
     "name": "ithiria894",
