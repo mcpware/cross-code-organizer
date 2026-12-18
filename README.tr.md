@@ -8,7 +8,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-397%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [廣東話](README.zh-HK.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Bahasa Indonesia](README.id.md) | [Italiano](README.it.md) | [Português](README.pt-BR.md) | Türkçe | [Tiếng Việt](README.vi.md) | [ไทย](README.th.md)
@@ -58,12 +58,16 @@ Başka araçlar bunları ayrı ayrı çözer. **CCO hepsini tek seferde hallediy
 **Hemen başla — bunu Claude Code'a veya Codex CLI'a yapıştır:**
 
 ```
-Run npx @mcpware/cross-code-organizer and tell me the URL when it's ready.
+Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
 ```
 
-Ya da direkt çalıştır: `npx @mcpware/cross-code-organizer`
+Ya da direkt çalıştır:
 
-> İlk çalıştırmada Claude Code için `/cco` skill'i otomatik kurulur. Codex CLI kullanıyorsan aynı `npx` komutunu çalıştır, sonra sidebar'dan harness seç.
+```sh
+npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+```
+
+> **GitHub v0.20.1 · npm v0.19.3** · Bu komut GitHub’dan kaynak kodunu indirir ve mevcut `/cco` komutunu değiştirmez.
 
 ## Ne Farkı Var
 

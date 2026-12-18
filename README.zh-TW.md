@@ -8,7 +8,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-397%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文 | [廣東話](README.zh-HK.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Bahasa Indonesia](README.id.md) | [Italiano](README.it.md) | [Português](README.pt-BR.md) | [Türkçe](README.tr.md) | [Tiếng Việt](README.vi.md) | [ไทย](README.th.md)
@@ -58,12 +58,16 @@ CCO 提供 cross-harness visibility：Claude Code harness 有 memories、skills�
 **想馬上試？把這段貼進 Claude Code 或 Codex CLI：**
 
 ```
-Run npx @mcpware/cross-code-organizer and tell me the URL when it's ready.
+Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
 ```
 
-或者直接跑：`npx @mcpware/cross-code-organizer`
+或者直接跑：
 
-> 第一次執行會替 Claude Code 自動安裝 `/cco` skill。Codex CLI 使用者可以直接跑同一條 `npx` command，再在 sidebar 選 harness。
+```sh
+npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+```
+
+> **GitHub v0.20.1 · npm v0.19.3** · 這個指令會從 GitHub 下載完整原始碼，保留現有的 `/cco` 設定。
 
 ## 有什麼不同
 
