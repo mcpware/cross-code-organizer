@@ -72,6 +72,26 @@ jobs:
         if: steps.check.outputs.skip != 'true'
         run: npm publish --access public
 
+      # npm can accept the upload before the version is publicly resolvable.
+      # Wait before signing in to MCP and starting its shorter retry window.
+      - name: Wait for npm version visibility
+        timeout-minutes: 18
+        run: |
+          package_name=$(node -p "require('./package.json').name")
+          package_version=$(node -p "require('./package.json').version")
+          for attempt in {1..41}; do
+            published_version=$(npm view --prefer-online --fetch-retries=0 --fetch-timeout=10000 "${package_name}@${package_version}" version 2>/dev/null || true)
+            if [ "$published_version" = "$package_version" ]; then
+              break
+            fi
+            if [ "$attempt" -eq 41 ]; then
+              echo "npm verification did not find ${package_name}@${package_version}" >&2
+              exit 1
+            fi
+            echo "npm verification attempt ${attempt} did not find the release; retrying in 15 seconds"
+            sleep 15
+          done
+
       - name: Install mcp-publisher
         env:
           MCP_PUBLISHER_VERSION: v1.8.1
@@ -119,23 +139,8 @@ jobs:
             sleep 15
           done
 
-      - name: Verify published registry artifacts
+      - name: Verify MCP Registry entry
         run: |
-          package_name=$(node -p "require('./package.json').name")
-          package_version=$(node -p "require('./package.json').version")
-          for attempt in 1 2 3 4 5; do
-            published_version=$(npm view "${package_name}@${package_version}" version 2>/dev/null || true)
-            if [ "$published_version" = "$package_version" ]; then
-              break
-            fi
-            if [ "$attempt" -eq 5 ]; then
-              echo "npm verification did not find ${package_name}@${package_version}" >&2
-              exit 1
-            fi
-            echo "npm verification attempt ${attempt} did not find the release; retrying in 5 seconds"
-            sleep 5
-          done
-
           server_name=$(node -p "require('./server.json').name")
           server_version=$(node -p "require('./server.json').version")
           encoded_name=$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$server_name")
