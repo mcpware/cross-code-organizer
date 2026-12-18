@@ -44,6 +44,9 @@ async function withDashboard(cli, home, check) {
 async function browserCheck(url, home) {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  await page.addLocatorHandler(page.locator('#whatsNewModal'), async () => {
+    await page.locator('#wnGotIt').click();
+  });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   let passed = 0, failed = 0;
