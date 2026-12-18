@@ -31,12 +31,13 @@ You can disable metrics at any time in Harness Doctor. CCO does not use cookies,
 ## What It Accesses
 
 - Reads selected config and customization files for supported harnesses, including `~/.claude/`, `$CODEX_HOME` (default `~/.codex/`), `~/.config/opencode/`, `$DSH_HOME` (default `~/.dsh/`), `$DSH_AGENTS_HOME` (default `~/.agents/`), and discovered project directories
-- Writes only when you use an editing, move, delete, restore, export, backup, or harness-control action
+- On dashboard startup, if a Claude home exists, CCO can create `~/.claude/skills/cco/SKILL.md` or refresh an unmodified stock launcher. Pass `--no-install-skill` to skip this step. MCP mode and informational flags skip it automatically.
+- Editing, moving, deleting, restoring, exporting, backing up and applying repairs can write files. Changing metrics preferences writes local state in `~/.cco/`.
 - Runs an HTTP server bound to `127.0.0.1` (default port 3847) and rejects non-local browser requests
 
 ## Third-Party Services
 
-- The dashboard loads **marked** from jsDelivr for Markdown rendering and fonts from Google Fonts.
+- The dashboard loads fonts from Google Fonts. The Markdown renderer runs locally.
 - CCO checks the npm registry for available package updates.
 - When anonymous metrics are explicitly enabled, CCO sends the monthly signal described above to its first-party Cloudflare Worker and D1 database.
 - An MCP security audit connects to the MCP servers already configured in the selected harness so it can inspect their tool definitions.
@@ -49,4 +50,4 @@ CCO does not upload the contents of your harness files. Optional monthly metrics
 
 ---
 
-Last updated: 2026-09-11
+Last updated: 2026-12-18 UTC
