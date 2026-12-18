@@ -12,7 +12,7 @@
  *   - Tests are grouped by layer: API → Scanner → UI → Mutations → Edge Cases
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './dashboard-fixture.mjs';
 import { spawn } from 'node:child_process';
 import {
   mkdtemp, mkdir, writeFile, readFile, access,
