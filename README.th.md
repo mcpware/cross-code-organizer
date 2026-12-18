@@ -8,7 +8,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-383%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [廣東話](README.zh-HK.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Bahasa Indonesia](README.id.md) | [Italiano](README.it.md) | [Português](README.pt-BR.md) | [Türkçe](README.tr.md) | [Tiếng Việt](README.vi.md) | ไทย
@@ -55,33 +55,18 @@ tool อื่นแก้ได้ทีละอย่าง **CCO จัด�
 
 **ต่างจาก scanner ตัวอื่นยังไง:** scanner อื่นสแกนเจอแล้วก็แค่บอก CCO เจอปุ๊บคลิกปั๊บ ไปถึง MCP server entry ใน scope list ได้ทันที จะลบ ย้าย เช็ค config โดยไม่ต้องสลับ tool
 
-**เริ่มเลย — ก็อปวางใน Claude Code หรือ Codex CLI:**
-
-```
-Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
-```
-
-หรือรันตรงๆ:
+ติดตั้งครั้งเดียว แล้วพิมพ์ `cco` ในเทอร์มินัลได้เลย โดยไม่ต้องเปิด Claude Code ก่อน
 
 ```sh
-npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
+npm install -g @mcpware/cross-code-organizer
+cco
 ```
 
-> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
+[`CCO`](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.21.0) · [npm v0.21.0](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.21.0)
 
-## ต่างจากตัวอื่นยังไง
-
-| | **CCO** | Standalone scanner | Desktop app | VS Code extension |
-|---|:---:|:---:|:---:|:---:|
-| Scope hierarchy (Global > Project) | **Yes** | No | No | บางส่วน |
-| Drag-and-drop ย้ายข้าม scope | **Yes** | No | No | No |
-| Security scan → คลิก finding → ไปที่ server → ลบ | **Yes** | สแกนได้อย่างเดียว | No | No |
-| Context budget แยกรายการ + inheritance | **Yes** | No | No | No |
-| Undo ทุก action | **Yes** | No | No | No |
-| Bulk operations | **Yes** | No | No | No |
-| ไม่ต้อง install (`npx`) | **Yes** | แล้วแต่ตัว | No (Tauri/Electron) | No (VS Code) |
-| MCP tools (AI เรียกใช้ได้) | **Yes** | No | No | No |
-| รองรับหลาย harness | **Claude Code + Codex CLI** | No | No | No |
+```sh
+npx @mcpware/cross-code-organizer@0.21.0 --no-install-skill
+```
 
 ## Cross-Harness: Claude Code + Codex CLI
 

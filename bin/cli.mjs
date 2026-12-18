@@ -27,6 +27,7 @@ if (args.includes('--help') || args.includes('-h')) {
   console.log(`Cross-Code Organizer (CCO)
 
 Usage:
+  cco [--port <number>] [--no-open]
   cross-code-organizer [--port <number>] [--no-open]
   cross-code-organizer --distill <session.jsonl>
   cross-code-organizer --mcp

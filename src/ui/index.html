@@ -137,9 +137,11 @@
         <div class="d-field d-field-preview">
           <div class="d-preview" id="previewContent">Select an item to preview</div>
           <div class="d-inline-editor hidden" id="inlineEditor">
+            <div id="editSource" class="edit-source"></div>
             <textarea id="inlineEditorContent" spellcheck="false" aria-label="Markdown content"></textarea>
+            <pre id="editReview" class="hidden" aria-label="Changes before saving"></pre>
             <div class="d-inline-editor-actions">
-              <span class="d-inline-editor-hint">Edits the complete Markdown file</span>
+              <button class="d-btn" id="reviewChanges" type="button" aria-expanded="false" aria-controls="editReview">Review changes</button>
               <button class="d-btn" id="inlineEditorCancel" type="button">Cancel</button>
               <button class="d-btn d-btn-save" id="inlineEditorSave" type="button">Save</button>
             </div>
