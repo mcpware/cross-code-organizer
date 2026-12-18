@@ -4,7 +4,7 @@
  * Settings pill appears in UI, items are clickable, detail panel shows tier/group.
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './dashboard-fixture.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';

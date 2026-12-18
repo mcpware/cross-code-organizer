@@ -1,12 +1,15 @@
 name: Publish
 
 on:
+  # Resume registration of an already published, tagged npm build.
+  workflow_dispatch:
   push:
     tags:
       - "v*"
 
 jobs:
   publish:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       id-token: write # MCP Registry OIDC auth
@@ -25,6 +28,21 @@ jobs:
       - name: Install OIDC-capable npm CLI
         run: npm install --global npm@11.21.3
 
+      - name: Identify release and verify recovery target
+        id: release
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            version=$(node -p "require('./package.json').version")
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            tag="v$version"
+            git fetch --no-tags origin "refs/tags/$tag:refs/tags/$tag"
+            published=$(npm view --prefer-online "@mcpware/cross-code-organizer@$version" gitHead)
+            test "$(git rev-parse "$tag^{commit}")" = "$published"
+            git diff --exit-code "$tag" HEAD -- bin src package.json package-lock.json server.json .claude-plugin skills "docs/releases/$tag.md"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
@@ -38,7 +56,7 @@ jobs:
 
       - name: Verify release metadata and unit tests
         env:
-          CCO_RELEASE_TAG: ${{ github.ref_name }}
+          CCO_RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           node scripts/verify-release.mjs
           npm run test:unit
@@ -69,7 +87,7 @@ jobs:
             echo "skip=false" >> $GITHUB_OUTPUT
           fi
       - name: Publish to npm
-        if: steps.check.outputs.skip != 'true'
+        if: github.event_name == 'push' && steps.check.outputs.skip != 'true'
         run: npm publish --access public
 
       # npm can accept the upload before the version is publicly resolvable.
@@ -161,4 +179,5 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
-          body_path: docs/releases/${{ github.ref_name }}.md
+          tag_name: ${{ steps.release.outputs.tag }}
+          body_path: docs/releases/${{ steps.release.outputs.tag }}.md
