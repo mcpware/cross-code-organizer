@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -42,5 +42,14 @@ test('leave linked skills alone', { skip: process.platform === 'win32' }, async 
   await assert.rejects(readFile(target), { code: 'ENOENT' });
   await writeFile(target, launcher('0.20.1'));
   await installLauncher(home, '0.20.2');
+  assert.equal(await readFile(file, 'utf8'), launcher('0.20.1'));
+});
+
+test('leave hard-linked launchers in place', async t => {
+  const { home, file } = await fixture(t);
+  const shared = join(home, 'shared.md');
+  await writeFile(shared, launcher('0.20.1'));
+  await link(shared, file);
+  assert.equal(await installLauncher(home, '0.20.2'), undefined);
   assert.equal(await readFile(file, 'utf8'), launcher('0.20.1'));
 });
