@@ -8,7 +8,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-384%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 廣東話 | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Bahasa Indonesia](README.id.md) | [Italiano](README.it.md) | [Português](README.pt-BR.md) | [Türkçe](README.tr.md) | [Tiếng Việt](README.vi.md) | [ไทย](README.th.md)
@@ -19,7 +19,7 @@
 
 CCO 畀你 cross-harness visibility：Claude Code harness 有 memories、skills、agents、hooks 同 context budget；Codex CLI harness 有 profiles、sessions、shell snapshots 同 TOML config。CCO 會掃晒呢啲 harness，放喺同一個介面，方便你搬 config、做 MCP security scan、備份狀態、清重複內容。要加新 harness，就接一個 adapter。
 
-> **由 0.19.3 升級**　執行 `npx @mcpware/cross-code-organizer@0.20.1` 就可以更新原裝 `/cco`。自己改過嘅版本會保留。想試新版又唔想郁舊設定，可以加 `--no-install-skill`。
+> **由 0.19.3 升級**　執行 `npx @mcpware/cross-code-organizer@0.21.0` 就可以更新原裝 `/cco`。自己改過嘅版本會保留。想試新版又唔想郁舊設定，可以加 `--no-install-skill`。
 
 > **v0.19.3：** skills、memories、agents 嘅 markdown-backed preview 穩咗；markdown renderer 失敗會安全 fallback。Claude project discovery 而家處理到非 ASCII / lossy encoded path 同 symlinked directory，亦會掃 Claude plugin 提供俾 user/project scope 嘅 skills。
 
@@ -57,33 +57,18 @@ CCO 畀你 cross-harness visibility：Claude Code harness 有 memories、skills�
 
 **同淨係識 scan 嘅工具有乜分別？** CCO 搵到嘢之後你直接撳個 finding，即刻跳去嗰個 MCP server entry。要刪要搬要睇 config，唔使切工具。
 
-**想即刻試？貼呢段入去 Claude Code 或 Codex CLI：**
-
-```
-Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
-```
-
-或者自己跑：
+裝一次，以後喺 terminal 打 `cco` 就會開 dashboard，唔使先開 Claude Code。
 
 ```sh
-npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
+npm install -g @mcpware/cross-code-organizer
+cco
 ```
 
-> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
+[`CCO`](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.21.0) · [npm v0.21.0](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.21.0)
 
-## 有乜唔同
-
-| | **CCO** | 獨立 scanner | 桌面 app | VS Code 擴充 |
-|---|:---:|:---:|:---:|:---:|
-| Show Effective（per-category rules） | **有** | 冇 | 冇 | 冇 |
-| 搬嘢去啱嘅位 | **有** | 冇 | 冇 | 冇 |
-| Security scan → 撳 finding → 跳去 → 刪走 | **有** | 得 scan | 冇 | 冇 |
-| 逐項 context budget 拆解 | **有** | 冇 | 冇 | 冇 |
-| 每個動作都 undo 得 | **有** | 冇 | 冇 | 冇 |
-| 批量操作 | **有** | 冇 | 冇 | 冇 |
-| 零安裝（`npx`） | **有** | 睇彩 | 冇 (Tauri/Electron) | 冇 (VS Code) |
-| MCP tools（AI 自己識用） | **有** | 冇 | 冇 | 冇 |
-| 多 harness 支援 | **Claude Code + Codex CLI** | 冇 | 冇 | 冇 |
+```sh
+npx @mcpware/cross-code-organizer@0.21.0 --no-install-skill
+```
 
 ## Cross-Harness：Claude Code + Codex CLI
 

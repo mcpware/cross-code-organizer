@@ -8,7 +8,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-384%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [廣東話](README.zh-HK.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Bahasa Indonesia](README.id.md) | [Italiano](README.it.md) | Português | [Türkçe](README.tr.md) | [Tiếng Việt](README.vi.md) | [ไทย](README.th.md)
@@ -55,37 +55,18 @@ Outras ferramentas resolvem isso um de cada vez. **O CCO resolve tudo num ciclo 
 
 **A diferença de scanners soltos:** quando o CCO acha algo, você clica e cai direto na entrada do MCP server na árvore de scopes. Deleta, move ou inspeciona a config — sem trocar de ferramenta.
 
-**Pra começar, cola isso no Claude Code ou Codex CLI:**
-
-```
-Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
-```
-
-Ou roda direto:
+Instale uma vez e digite `cco` no terminal sem abrir o Claude Code.
 
 ```sh
-npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
+npm install -g @mcpware/cross-code-organizer
+cco
 ```
 
-> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
+[`CCO`](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.21.0) · [npm v0.21.0](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.21.0)
 
-## Por Que o CCO é Diferente
-
-| | **CCO** | Scanners soltos | Apps desktop | Extensões VS Code |
-|---|:---:|:---:|:---:|:---:|
-| Show Effective (regras por categoria) | **Sim** | Não | Não | Não |
-| Move itens pra onde pertencem | **Sim** | Não | Não | Não |
-| Security scan → clica → navega → deleta | **Sim** | Só scan | Não | Não |
-| Context budget por item | **Sim** | Não | Não | Não |
-| Desativa/ativa MCP por projeto | **Sim** | Não | Não | Não |
-| Verificado contra o source do Claude Code | **Sim** | Não | Não | Não |
-| Undo em tudo | **Sim** | Não | Não | Não |
-| Operações em lote | **Sim** | Não | Não | Não |
-| Zero-install (`npx`) | **Sim** | Depende | Não (Tauri/Electron) | Não (VS Code) |
-| Distill de sessions + image trim | **Sim** | Não | Não | Não |
-| Backup Center (git-backed, auto-schedule) | **Sim** | Não | Não | Não |
-| MCP tools (acessíveis por IA) | **Sim** | Não | Não | Não |
-| Múltiplos harnesses | **Claude Code + Codex CLI** | Não | Não | Não |
+```sh
+npx @mcpware/cross-code-organizer@0.21.0 --no-install-skill
+```
 
 ## Cross-Harness: Claude Code + Codex CLI
 

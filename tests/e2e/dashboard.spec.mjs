@@ -1331,6 +1331,33 @@ test.describe('UI Rendering', () => {
     }
   });
 
+  test('skill review identifies both copies and shows changes without writing', async ({ page }) => {
+    const source = join(env.dirs.globalSkills, 'deploy', 'SKILL.md');
+    const other = join(env.dirs.projectSkills, 'deploy', 'SKILL.md');
+    const original = await readFile(source, 'utf8');
+    await page.route('**/api/scan*', async route => {
+      const response = await route.fetch();
+      const json = await response.json();
+      const skill = json.items.find(item => item.category === 'skill' && item.name === 'deploy');
+      json.items.push({ ...skill, path: join(env.dirs.projectSkills, 'deploy'), openPath: other, scopeId: 'other' });
+      await route.fulfill({ response, json });
+    });
+    await page.goto(env.baseURL);
+    await page.locator('.s-scope-hdr[data-scope-id="global"] .s-nm').click();
+    await page.locator('.item', { hasText: 'deploy' }).first().click();
+    await page.locator('#detailEdit').click();
+    await expect(page.locator('#editSource')).toContainText(source);
+    await expect(page.locator('#editSource')).toContainText(other);
+    await page.locator('#reviewChanges').click();
+    await expect(page.locator('#editReview')).toHaveText('No changes');
+    await page.locator('#inlineEditorContent').fill('# Deploy\n<svg onload=alert(1)>');
+    await expect(page.locator('#editReview')).toContainText('- 2  Deploy the application');
+    await expect(page.locator('#editReview')).toContainText('+ 2  <svg');
+    await expect(page.locator('#editReview svg')).toHaveCount(0);
+    await page.locator('#inlineEditorCancel').click();
+    expect(await readFile(source, 'utf8')).toBe(original);
+  });
+
   test('detail panel edits a memory in place', async ({ page }) => {
     await page.goto(env.baseURL);
     await page.waitForSelector('#loading', { state: 'hidden' });

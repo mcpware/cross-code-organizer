@@ -18,7 +18,7 @@ Launch the visual dashboard to see and manage your entire Claude Code setup.
 ## How to use
 
 ```bash
-npx @mcpware/cross-code-organizer@0.20.1
+npx @mcpware/cross-code-organizer@0.21.0
 ```
 
 This starts a local web dashboard. Open the URL shown in the terminal.

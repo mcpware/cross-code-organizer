@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { isPathWithin, normalizedPath } from "../../src/path-security.mjs";
+import { isPathWithin, normalizedPath, projectKey } from "../../src/path-security.mjs";
 
 describe("path security", () => {
   it("accepts a Windows path inside a discovered project across case and separator differences", () => {
@@ -40,4 +40,13 @@ describe("path security", () => {
   it("normalizes Windows paths case-insensitively", () => {
     assert.equal(normalizedPath("C:\\Repo\\..\\Repo\\FILE.md", "win32"), "c:\\repo\\file.md");
   });
+});
+
+it("keeps the original Windows MCP key and rejects ambiguous alternatives", () => {
+  const projects = { "C:/My Repo": {} };
+  assert.equal(projectKey(projects, "c:\\my repo", "win32"), "C:/My Repo");
+  assert.equal(projectKey(projects, "c:/my repo", "linux"), null);
+  projects["C:/MY REPO"] = {};
+  assert.equal(projectKey(projects, "c:/my repo", "win32"), null);
+  assert.equal(projectKey(projects, "C:/My Repo", "win32"), "C:/My Repo");
 });
