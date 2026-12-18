@@ -199,7 +199,7 @@ async function init() {
 // Add a new entry here for every release that has user-facing changes.
 // Key = version string (must match package.json exactly).
 const CHANGELOG = {
-  "0.20.0": {
+  "0.20.1": {
     title: "Harness Doctor + More Harnesses",
     tagline: "See what every coding harness loads, then clean it safely.",
     changes: [

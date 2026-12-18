@@ -37,7 +37,7 @@ describe('CLI informational flags', () => {
 
   it('--version prints the package version without starting the server', async () => {
     const { stdout, stderr } = await runInformationalFlag('--version');
-    assert.equal(stdout.trim(), '0.20.0');
+    assert.equal(stdout.trim(), packageVersion);
     assert.equal(stderr, '');
   });
 
@@ -121,6 +121,8 @@ describe('CLI informational flags', () => {
       });
 
       const skill = await readFile(join(home, '.claude', 'skills', 'cco', 'SKILL.md'), 'utf8');
+      assert.ok(skill.includes(`npx @mcpware/cross-code-organizer@${packageVersion} --no-open`));
+      assert.doesNotMatch(skill, /@latest/);
       assert.match(skill, /Claude Code, Codex CLI, OpenCode, and DeepSeek Harness/);
       assert.match(skill, /exact URL that CCO printed/);
       assert.doesNotMatch(skill, /Global > Workspace > Project/);

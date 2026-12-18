@@ -9,11 +9,15 @@
  *   node bin/cli.mjs --help       → Show CLI usage
  */
 
-import { access, constants, mkdir, writeFile } from 'node:fs/promises';
+import { access, constants } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { isNewerVersion } from '../src/version.mjs';
 
+import { installLauncher } from '../src/launcher.mjs';
+import { createRequire } from 'node:module';
+
+const { version: localVersion } = createRequire(import.meta.url)('../package.json');
 const args = process.argv.slice(2);
 const isMcpMode = args.includes('--mcp');
 const distillIdx = args.indexOf('--distill');
@@ -30,6 +34,7 @@ Usage:
 Options:
   --port <number>          Dashboard port (default: 3847)
   --no-open                Do not open a browser automatically
+  --no-install-skill       Leave the Claude Code /cco launcher untouched
   --distill <session>      Create a resumable distilled Claude session
   --mcp                    Run the MCP server over stdio
   -v, --version            Print the installed version
@@ -38,9 +43,7 @@ Options:
 }
 
 if (args.includes('--version') || args.includes('-v')) {
-  const { createRequire } = await import('node:module');
-  const require = createRequire(import.meta.url);
-  console.log(require('../package.json').version);
+  console.log(localVersion);
   process.exit(0);
 }
 
@@ -53,46 +56,18 @@ try {
   hasClaudeHome = true;
 } catch {}
 
-// ── Auto-install /cco skill if not present ──
-if (!isMcpMode && hasClaudeHome) {
-  const skillDir = join(claudeDir, 'skills', 'cco');
-  const skillFile = join(skillDir, 'SKILL.md');
+if (!isMcpMode && !isDistillMode && hasClaudeHome && !args.includes('--no-install-skill')) {
   try {
-    await access(skillFile, constants.R_OK);
-  } catch {
-    // Skill doesn't exist yet — install it
-    try {
-      await mkdir(skillDir, { recursive: true });
-      await writeFile(skillFile, [
-        '---',
-        'name: cco',
-        'description: Open the local Cross-Code Organizer dashboard to inspect and clean AI coding harness configuration',
-        'model: haiku',
-        '---',
-        '',
-        '1. Run `npx @mcpware/cross-code-organizer@latest --no-open` in the background.',
-        '2. Wait until CCO prints its local dashboard URL.',
-        '3. Open that exact URL with the available browser command or browser tool.',
-        '4. Tell the user the exact URL that CCO printed.',
-        '',
-        'CCO inventories Claude Code, Codex CLI, OpenCode, and DeepSeek Harness configuration. Use it to inspect and edit supported memories, skills, agents, commands, hooks, instructions, MCP servers, and config, or to run preview-first Harness Doctor repairs.',
-        ''
-      ].join('\n'));
-      console.log('  ✓ Installed /cco skill globally — next time just type /cco in Claude Code!\n');
-    } catch {
-      // Non-critical — skip silently if we can't write
-    }
+    const action = await installLauncher(claudeDir, localVersion);
+    if (action) console.log(`  ✓ ${action} /cco skill for Claude Code`);
+  } catch (err) {
+    console.warn(`Could not install /cco skill: ${err.message}`);
   }
 }
 
 // ── Update check (non-blocking) ──
 async function checkForUpdate() {
   try {
-    const { createRequire } = await import('node:module');
-    const require = createRequire(import.meta.url);
-    const pkg = require('../package.json');
-    const localVersion = pkg.version;
-
     const resp = await fetch('https://registry.npmjs.org/@mcpware/cross-code-organizer/latest', { signal: AbortSignal.timeout(3000) });
     if (!resp.ok) return null;
     const data = await resp.json();
@@ -150,7 +125,7 @@ if (isDistillMode) {
   updatePromise.then(update => {
     if (update) {
       console.log(`\n  📦 New version available! You're not on the latest.`);
-      console.log(`     Run: npx @mcpware/cross-code-organizer@latest`);
+      console.log(`     Run: npx @mcpware/cross-code-organizer@${update.latest}`);
       console.log(`     Or:  npm update -g @mcpware/cross-code-organizer\n`);
     }
   });

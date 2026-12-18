@@ -10,7 +10,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-397%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [![Activation Scanner](https://img.shields.io/badge/Activation-Scanner%20Preview-purple)](research/README.md)
@@ -28,7 +28,7 @@ CCO gives you cross-harness visibility. Claude Code has memories, skills, agents
 
 > **v0.19.3** — Claude Code previews now survive markdown renderer failures, plugin-provided skills are scanned, and project discovery handles non-ASCII paths, lossy encoded paths, and symlinked directories.
 
-> **v0.20.0** — Adds Harness Doctor with an Effective Context Map, explainable hygiene score, reversible exact-duplicate repair, copy-only skill migration, and optional anonymous monthly metrics. Also adds OpenCode and DeepSeek Harness inventory, an All Memories view with body search, full Markdown editing, a resumable Session Distiller repair, local-server hardening, and dependency security updates.
+> **[v0.20.1](docs/releases/v0.20.1.md)** — Adds Harness Doctor with an Effective Context Map, explainable hygiene score, reversible exact-duplicate repair, copy-only skill migration, and optional anonymous monthly metrics. Also adds OpenCode and DeepSeek Harness inventory, an All Memories view with body search, full Markdown editing, a resumable Session Distiller repair, local-server hardening, and dependency security updates.
 
 > Scan for poisoned MCP servers. Reclaim wasted context tokens. Disable MCP servers per-project. Find and delete duplicate memories. Move misplaced configs where they belong.
 
@@ -72,7 +72,27 @@ Run npx @mcpware/cross-code-organizer and tell me the URL when it's ready.
 
 Or run directly: `npx @mcpware/cross-code-organizer`
 
-> First run auto-installs a `/cco` skill for Claude Code. Codex users can run the same `npx` command directly, then switch harnesses from the sidebar.
+### Upgrading from 0.19.3
+
+Check the [npm version](https://www.npmjs.com/package/@mcpware/cross-code-organizer). If it still shows 0.19.3, you can run the tested source from GitHub with Node.js 20.19 or newer.
+
+```sh
+git clone --depth 1 --branch v0.20.1 https://github.com/mcpware/cross-code-organizer.git cco-0.20.1
+cd cco-0.20.1
+npm ci --ignore-scripts
+node bin/cli.mjs --no-open --no-install-skill
+```
+
+Open the URL printed in the terminal. If port 3847 is busy, CCO picks another one.
+Keep your existing settings. Pick Claude Code or Codex in the sidebar, open a project
+and check **Harness Doctor** to see which files contribute to it. A file found on disk
+does not prove that a running agent used it.
+
+Unless you use `--no-install-skill`, the dashboard checks for a Claude home and if present installs or refreshes the stock `/cco`
+launcher. The plugin and launcher use `@mcpware/cross-code-organizer@0.20.1`.
+If npm hasn't published that version yet, keep using the direct Node command above.
+If you edited your launcher, update its command yourself when ready. To upgrade
+from npm once available, run `npx @mcpware/cross-code-organizer@0.20.1`.
 
 ## What Makes This Different
 
@@ -401,15 +421,20 @@ MIT
 
 ## Updates
 
+### 2026-12-17
+
+- v0.20.1 pins the CLI in the Claude plugin, MCP configuration and generated /cco skill. Unmodified 0.19.3 launchers upgrade when the dashboard starts. Custom launchers stay untouched.
+- The 0.20.0 candidate never reached npm. Its changes are included below.
+
 ### 2026-09-11
-- v0.20.0: Added inventory-first OpenCode and DeepSeek Harness support and expanded Codex inventory, including custom agents, nested memories, skill enablement state, project/inline/plugin hooks, plugin-provided skills, and standalone profiles
+- v0.20.0 candidate: Added inventory-first OpenCode and DeepSeek Harness support and expanded Codex inventory, including custom agents, nested memories, skill enablement state, project/inline/plugin hooks, plugin-provided skills, and standalone profiles
 - Added a source-labelled All Memories scope and local body search across Claude memory files
 - Added Harness Doctor: Effective Context Map, explainable hygiene scoring, reversible exact-duplicate repair, and copy-only cross-harness skill migration
 - Added disabled-by-default anonymous monthly active-install metrics; detailed event aggregates remain local
 - Added full in-dashboard Markdown editing with conflict-safe serialized frontmatter saves
 - Rebuilt Session Distiller with exact backups, fresh UUIDs, a valid resume chain, and harness gating
 - Hardened the local server with a restrictive CSP, dependency-free safe Markdown rendering, race-resistant file reads, modernized MCP tool annotations, and updated dependencies
-- Added regression coverage; 397 tests pass (182 unit + 215 E2E)
+- Extended regression coverage for CLI startup, settings and dashboard workflows.
 
 ### 2026-04-28
 - v0.19.3: Fixed Claude Code preview loading for markdown-backed skills, memories, and agents when the markdown renderer fails

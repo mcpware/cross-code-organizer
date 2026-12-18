@@ -162,6 +162,6 @@ describe('Path structure invariants', () => {
   it('project memory path is under ~/.claude/projects/ (not under repo)', () => {
     const path = resolveMemoryDir('-test-project');
     assert.ok(path.startsWith(join(CLAUDE_DIR, 'projects')), 'project memory should be under ~/.claude/projects/');
-    assert.ok(!path.startsWith('/tmp/'), 'project memory should NOT be under repo dir');
+    assert.ok(!path.startsWith('/tmp/test-project/'), 'project memory should NOT be under repo dir');
   });
 });

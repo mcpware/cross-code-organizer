@@ -67,7 +67,7 @@ This is the reasoning chain, not a tidy after-the-fact story. The self-correctio
 
 ```bash
 cd ~/MyGithub/claude-code-organizer/research
-uv venv --python 3.10 .venv-bench
+uv venv --python 3.11 .venv-bench
 uv pip sync --python .venv-bench/bin/python --torch-backend cpu requirements-bench.txt
 ```
 
@@ -76,7 +76,7 @@ Reference versions captured for the original 2026-06-03 results
 Python 3.10.12 · torch 2.12.0+cpu · transformers 5.9.0 · scikit-learn 1.7.2 · numpy 2.2.6 · sae-lens 6.44.2 · transformer-lens 3.3.0 · sentencepiece 0.2.1.
 
 For current reruns, `requirements-bench.in` records the direct dependencies and
-`requirements-bench.txt` is a uv-resolved CPython 3.10 Linux lock with patched
+`requirements-bench.txt` is a uv-resolved CPython 3.11 Linux lock with patched
 dependency versions. The historical freeze is evidence for the original run,
 not a safe current install input. Dependency resolution of the current lock is
 verified separately from reproducing the published experiment metrics.

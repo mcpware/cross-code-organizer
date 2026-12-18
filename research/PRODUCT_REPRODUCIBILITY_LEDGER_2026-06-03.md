@@ -32,7 +32,7 @@ Current product posture:
 From the repository root:
 
 ```bash
-uv venv --python 3.10 research/.venv-audit
+uv venv --python 3.11 research/.venv-audit
 uv pip sync --python research/.venv-audit/bin/python --torch-backend cpu research/requirements-bench.txt
 ```
 
