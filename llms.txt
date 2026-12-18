@@ -9,24 +9,22 @@ Inspect local settings across Claude Code, Codex CLI, OpenCode and DeepSeek Harn
 
 ## Start the dashboard
 
-The GitHub v0.20.1 build includes fixes missing in npm 0.19.3. Use the pinned GitHub source below while npm publication is pending. This downloads the full repository archive including research files. The flag preserves any existing /cco launcher.
+Use the pinned npm package. The flag leaves any existing Claude Code launcher untouched.
 
 ```sh
-npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
 ```
 
 Use the URL the process prints. The port can change. Choose a harness and project in the sidebar before reviewing sources. Preview changes before applying them. The runtime prototype in PR 45 is separate from this build.
 
-## Use the MCP server from a local checkout
-
-Check out v0.20.1, run `npm ci --ignore-scripts` and replace the example path below with the absolute path to the checked-out CLI.
+## Use the MCP server
 
 ```json
 {
   "mcpServers": {
     "cross-code-organizer": {
-      "command": "node",
-      "args": ["/absolute/path/to/cross-code-organizer/bin/cli.mjs", "--mcp"]
+      "command": "npx",
+      "args": ["-y", "@mcpware/cross-code-organizer@0.20.1", "--mcp"]
     }
   }
 }

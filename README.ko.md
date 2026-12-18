@@ -58,16 +58,16 @@ AI coding tool을 쓸 때마다 뒤에서 조용히 이런 일이 벌어져요:
 **바로 시작하기 — Claude Code나 Codex CLI에 이거 붙여넣으면 돼요:**
 
 ```
-Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
+Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
 ```
 
 직접 실행하려면:
 
 ```sh
-npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
 ```
 
-> **GitHub v0.20.1 · npm v0.19.3** · GitHub에서 전체 소스를 내려받습니다. 기존 `/cco`는 변경하지 않습니다.
+> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
 
 ## 뭐가 다른가요
 

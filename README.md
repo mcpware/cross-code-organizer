@@ -20,7 +20,7 @@ English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [�
 
 > **New: Activation Scanner research preview.** CCO is adding a paper-backed local activation probe for MCP, skill, plugin, hook, and tool-description poisoning. Source-verified scanner paths we inspected rely on text, rules, or classifiers; this preview adds a different signal by freezing a small local sensor model, reading its hidden activations, and training a probe before an untrusted capability runs. See [research/README.md](research/README.md), [research/SCANNER_PIPELINE.md](research/SCANNER_PIPELINE.md), and [research/LIVING_PLAN.md](research/LIVING_PLAN.md).
 
-**Cross-Code Organizer (CCO)** is a cross-harness config organizer for AI coding tools. One dashboard for Claude Code, Codex CLI, OpenCode, DeepSeek Harness (DSH), and future adapters. Switch harnesses from the sidebar, inspect what each tool loads, edit Markdown customizations in place, and clean up your AI coding environment without spelunking through hidden folders.
+**Cross-Code Organizer (CCO)** is a cross-harness config organizer for AI coding tools. One dashboard for Claude Code, Codex CLI, OpenCode, DeepSeek Harness (DSH), and future adapters. Switch harnesses from the sidebar, trace settings back to their source files, edit Markdown customizations in place, and clean up your AI coding environment without spelunking through hidden folders.
 
 CCO gives you cross-harness visibility. Claude Code has memories, skills, agents, hooks, slash commands, MCP servers, sessions, and context budget tracking. Codex CLI has AGENTS instructions, custom agents, profiles, sessions, history, shell snapshots, local memory artifacts, TOML config, MCP servers, plugins, hooks, and skills. OpenCode has layered JSON/JSONC config, AGENTS instructions, agents, commands, compatibility skill roots, MCP servers, plugins, tools, and themes. DSH has profiles, layered entry files, global settings, and project/user skill roots. CCO normalizes each harness through its own adapter, without pretending that every harness has the same precedence or mutation rules.
 
@@ -67,27 +67,23 @@ Other tools solve these one at a time. **CCO solves them in one loop:**
 **Get started — paste this into Claude Code or Codex CLI:**
 
 ```
-Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
+Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
 ```
 
 Or run the same command directly in a terminal.
 
 ```sh
-npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
 ```
 
-This downloads the full GitHub source archive for v0.20.1, including research files.
-It leaves your existing `/cco` launcher alone. The [npm release](https://www.npmjs.com/package/@mcpware/cross-code-organizer) is still at 0.19.3 while we resolve publishing access.
+This runs the [published npm package](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) without changing your Claude Code launcher. It requires Node.js 20.19 or newer.
 
 ## Upgrading from 0.19.3
 
-Check the [npm version](https://www.npmjs.com/package/@mcpware/cross-code-organizer). If it still shows 0.19.3, you can run the tested source from GitHub with Node.js 20.19 or newer.
+To refresh the stock Claude Code shortcut, run the new version without the opt-out flag.
 
 ```sh
-git clone --depth 1 --branch v0.20.1 https://github.com/mcpware/cross-code-organizer.git cco-0.20.1
-cd cco-0.20.1
-npm ci --ignore-scripts
-node bin/cli.mjs --no-open --no-install-skill
+npx @mcpware/cross-code-organizer@0.20.1
 ```
 
 Open the URL printed in the terminal. If port 3847 is busy, CCO picks another one.
@@ -95,11 +91,14 @@ Keep your existing settings. Pick Claude Code or Codex in the sidebar, open a pr
 and check **Harness Doctor** to see which files contribute to it. A file found on disk
 does not prove that a running agent used it.
 
-Unless you use `--no-install-skill`, the dashboard checks for a Claude home and if present installs or refreshes the stock `/cco`
-launcher. The plugin and launcher use `@mcpware/cross-code-organizer@0.20.1`.
-If npm hasn't published that version yet, keep using the direct Node command above.
-If you edited your launcher, update its command yourself when ready. To upgrade
-from npm once available, run `npx @mcpware/cross-code-organizer@0.20.1`.
+When a Claude home exists, the dashboard can install or refresh the stock `/cco` launcher. Custom launchers stay untouched. If you customized yours, update its command to the version above when ready.
+
+## Why is my agent ignoring a setting?
+
+1. Select the same tool and project folder as the session. For Codex, start CCO with the same `CODEX_HOME` as the CLI.
+2. Open **Harness Doctor** and find the file in **Effective Context Map**. Check whether a project setting overrides a global one. An inventory-only view means CCO can list files but cannot determine which wins.
+3. Check the agent’s own session details or startup log for the file or setting. If the agent provides no loading evidence, treat it as unconfirmed. For MCP, compare the tools the connected client lists with the server you expected.
+4. If you changed a file after the session started, compare a new session in the same folder before moving or deleting anything.
 
 ## What Makes This Different
 
@@ -167,7 +166,7 @@ For Claude Code, each category has its own behavior:
 - **Skills**: available from personal, project, and plugin sources
 - **Config / Settings**: resolved by precedence chain
 
-Click **✦ Show Effective** to see what actually applies in any project. Shadowed items, name conflicts, and ancestor-loaded configs are all surfaced with badges and explanations. Hover any category pill for its specific rule. Items are tagged: `GLOBAL`, `ANCESTOR`, `SHADOWED`, `⚠ CONFLICT`.
+Click **✦ Show Effective** to see which settings the project inherits under the supported rules. Shadowed items, name conflicts, and ancestor-loaded configs are all surfaced with badges and explanations. Hover any category pill for its specific rule. Items are tagged: `GLOBAL`, `ANCESTOR`, `SHADOWED`, `⚠ CONFLICT`.
 
 For Codex CLI, CCO honors `$CODEX_HOME` (default `~/.codex`) and scans trusted project `.codex` config, AGENTS files, custom-agent TOML files, legacy and standalone profiles, sessions, history, runtime metadata, shell snapshots, nested local-memory artifacts, personal/project/plugin-provided skills, explicit `skills.config` states, `hooks.json`, inline TOML hooks, plugin hook config, hook scripts, and MCP server config. Managed plugin skills and hook configuration are visible but read-only.
 
