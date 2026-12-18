@@ -13,7 +13,7 @@
  * - Apply interval calls /api/backup/scheduler/install
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './dashboard-fixture.mjs';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
