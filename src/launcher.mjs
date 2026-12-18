@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { lstat, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { constants, lstat, mkdir, open, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isNewerVersion } from './version.mjs';
 
@@ -26,6 +26,24 @@ CCO inventories Claude Code, Codex CLI, OpenCode, and DeepSeek Harness configura
 `;
 }
 
+// Read through a verified descriptor. Never migrate linked or shared files.
+async function snapshot(file) {
+  const flags = constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0);
+  let handle;
+  try {
+    handle = await open(file, flags);
+    const info = await handle.stat();
+    const path = await lstat(file);
+    if (!info.isFile() || !path.isFile() || info.nlink !== 1 || info.size > 16384 ||
+        info.dev !== path.dev || info.ino !== path.ino) return;
+    return { info, text: await handle.readFile('utf8') };
+  } catch (err) {
+    if (!['ENOENT', 'ELOOP', 'EMLINK'].includes(err.code)) throw err;
+  } finally {
+    await handle?.close();
+  }
+}
+
 export async function installLauncher(claudeDir, version) {
   const dir = join(claudeDir, 'skills', 'cco');
   const file = join(dir, 'SKILL.md');
@@ -37,9 +55,9 @@ export async function installLauncher(claudeDir, version) {
   } catch (err) {
     if (err.code !== 'EEXIST') throw err;
   }
-  const info = await lstat(file);
-  if (!info.isFile()) return;
-  const previous = await readFile(file, 'utf8');
+  const original = await snapshot(file);
+  if (!original) return;
+  const { info, text: previous } = original;
   const pinned = previous.match(/cross-code-organizer@(\d+\.\d+\.\d+) /)?.[1];
   const upgradable = pinned && previous === launcher(pinned) && isNewerVersion(version, pinned);
   if (!upgradable && !legacy.has(createHash('sha256').update(previous).digest('hex'))) return;
@@ -47,7 +65,8 @@ export async function installLauncher(claudeDir, version) {
   const tmp = join(dir, '.cco-' + randomUUID());
   await writeFile(tmp, content, { flag: 'wx', mode: info.mode & 0o777 });
   try {
-    if ((await lstat(file)).isFile() && await readFile(file, 'utf8') === previous) {
+    const current = await snapshot(file);
+    if (current?.text === previous && current.info.ino === info.ino && current.info.dev === info.dev) {
       await rename(tmp, file);
       return 'Updated';
     }
