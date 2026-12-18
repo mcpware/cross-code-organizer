@@ -27,3 +27,14 @@ export function isPathWithin(filePath, root, platform = process.platform) {
   const rel = api.relative(allowedRoot, candidate);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${api.sep}`) && !api.isAbsolute(rel));
 }
+
+// Preserve the exact JSON key for future edits. Never guess between aliases.
+export function projectKey(projects, path, platform = process.platform) {
+  if (!projects || !path) return null;
+  if (Object.hasOwn(projects, path)) return path;
+  if (platform !== "win32") return null;
+  const target = normalizedPath(path, platform);
+  const keys = Object.keys(projects).filter(key =>
+    win32.isAbsolute(key) && normalizedPath(key, platform) === target);
+  return keys.length === 1 ? keys[0] : null;
+}

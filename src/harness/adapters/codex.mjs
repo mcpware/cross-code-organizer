@@ -5,6 +5,7 @@
  */
 
 import TOML from "@iarna/toml";
+import { constants } from "node:fs";
 import { parseDocument } from "yaml";
 import { lstat, open, readdir, realpath, rm, unlink } from "node:fs/promises";
 import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
@@ -875,13 +876,14 @@ async function invocationPolicy(skillDir) {
   let handle;
   try {
     const agents = join(skillDir, "agents");
-    if (!(await lstat(agents)).isDirectory()) return {};
     const path = join(agents, "openai.yaml");
-    const stat = await lstat(path);
-    if (!stat.isFile() || stat.size > 65536) return { invocationPolicy: "unknown" };
-    handle = await open(path, "r");
+    handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0));
     const file = await handle.stat();
-    if (file.dev !== stat.dev || file.ino !== stat.ino) return { invocationPolicy: "unknown" };
+    if (!file.isFile() || file.size > 65536 || !(await lstat(agents)).isDirectory()) {
+      return { invocationPolicy: "unknown" };
+    }
+    const stat = await lstat(path);
+    if (!stat.isFile() || file.dev !== stat.dev || file.ino !== stat.ino) return { invocationPolicy: "unknown" };
     const bytes = Buffer.alloc(65537);
     const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
     if (bytesRead !== file.size || bytesRead > 65536) return { invocationPolicy: "unknown" };
