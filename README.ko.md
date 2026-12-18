@@ -8,7 +8,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-383%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [廣東話](README.zh-HK.md) | [日本語](README.ja.md) | 한국어 | [Español](README.es.md) | [Bahasa Indonesia](README.id.md) | [Italiano](README.it.md) | [Português](README.pt-BR.md) | [Türkçe](README.tr.md) | [Tiếng Việt](README.vi.md) | [ไทย](README.th.md)
@@ -55,33 +55,18 @@ AI coding tool을 쓸 때마다 뒤에서 조용히 이런 일이 벌어져요:
 
 **독립 스캐너랑 뭐가 다르냐면:** CCO에서 문제를 발견하면, 클릭 한 번에 scope 트리의 해당 MCP 서버 항목으로 날아가요. 거기서 바로 삭제, 이동, 설정 확인 — 도구 전환 필요 없어요.
 
-**바로 시작하기 — Claude Code나 Codex CLI에 이거 붙여넣으면 돼요:**
-
-```
-Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
-```
-
-직접 실행하려면:
+한 번 설치한 뒤 터미널에서 `cco`를 입력하세요. Claude Code를 먼저 열 필요가 없습니다.
 
 ```sh
-npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
+npm install -g @mcpware/cross-code-organizer
+cco
 ```
 
-> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
+[`CCO`](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.21.0) · [npm v0.21.0](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.21.0)
 
-## 뭐가 다른가요
-
-| | **CCO** | 독립 스캐너 | 데스크톱 앱 | VS Code 확장 |
-|---|:---:|:---:|:---:|:---:|
-| Scope 계층 (Global > Project) | **Yes** | No | No | 부분 지원 |
-| Drag-and-drop으로 scope 이동 | **Yes** | No | No | No |
-| 보안 스캔 → 클릭 → 이동 → 삭제 | **Yes** | 스캔만 | No | No |
-| 항목별 context budget (상속 포함) | **Yes** | No | No | No |
-| 전부 undo 가능 | **Yes** | No | No | No |
-| 일괄 작업 | **Yes** | No | No | No |
-| 설치 필요 없음 (`npx`) | **Yes** | 케바케 | No (Tauri/Electron) | No (VS Code) |
-| MCP tools (AI에서 바로 접근) | **Yes** | No | No | No |
-| 멀티 harness 지원 | **Claude Code + Codex CLI** | No | No | No |
+```sh
+npx @mcpware/cross-code-organizer@0.21.0 --no-install-skill
+```
 
 ## Cross-Harness: Claude Code + Codex CLI
 

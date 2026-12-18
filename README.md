@@ -10,7 +10,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-383%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [![Activation Scanner](https://img.shields.io/badge/Activation-Scanner%20Preview-purple)](research/README.md)
@@ -54,7 +54,7 @@ Other tools solve these one at a time. **CCO solves them in one loop:**
 
 **Scan** → See Claude Code memories, skills, agents, hooks, commands, plans, rules, sessions, and MCP servers. See Codex CLI AGENTS files, profiles, sessions, history, shell snapshots, config, skills, and MCP servers. One view.
 
-**Find** → Show Effective reveals what Claude Code actually loads per project. Codex scope views show instructions, custom agents, nested memory artifacts, hook sources, and explicit skill enablement overrides. Context Budget shows what's eating Claude tokens. Security Scanner shows what's poisoning your MCP tools.
+**Find** → Show Effective explains expected project inheritance. Codex scope views show instructions, custom agents, nested memory artifacts, hook sources, and explicit skill enablement overrides. Context Budget shows what's eating Claude tokens. Security Scanner shows what's poisoning your MCP tools.
 
 **Fix** → Edit Markdown skills, memories, agents, commands, and instructions directly in the detail panel. Move supported items where they belong, delete duplicates, or click a security finding and land on the relevant MCP server entry.
 
@@ -64,26 +64,31 @@ Other tools solve these one at a time. **CCO solves them in one loop:**
 
 **The difference from standalone scanners:** When CCO finds something, you click the finding and land on the MCP server entry. Delete it, move it, or inspect its config — without switching tools.
 
-**Get started — paste this into Claude Code or Codex CLI:**
+## Start from a terminal
 
-```
-Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
-```
-
-Or run the same command directly in a terminal.
+Install once. Then type `cco` in any terminal to open the dashboard in your browser. No Claude Code session required.
 
 ```sh
-npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
+npm install -g @mcpware/cross-code-organizer
+cco
 ```
 
-This runs the [published npm package](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) without changing your Claude Code launcher. It requires Node.js 20.19 or newer.
+[`CCO`](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.21.0) · [npm v0.21.0](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.21.0)
+
+`CCO` and `cross-code-organizer` start the same CLI. Use `cco --no-open` on a remote machine. Stop the server with Ctrl+C. If the command opens a different tool, check `command -v cco` or `where.exe cco` and use the long command instead.
+
+To try it without a global install or changes to the Claude launcher, use Node.js 20.19 or newer and run
+
+```sh
+npx @mcpware/cross-code-organizer@0.21.0 --no-install-skill
+```
 
 ## Upgrading from 0.19.3
 
 To refresh the stock Claude Code shortcut, run the new version without the opt-out flag.
 
 ```sh
-npx @mcpware/cross-code-organizer@0.20.1
+npx @mcpware/cross-code-organizer@0.21.0
 ```
 
 Open the URL printed in the terminal. If port 3847 is busy, CCO picks another one.
@@ -100,27 +105,11 @@ When a Claude home exists, the dashboard can install or refresh the stock `/cco`
 3. Check the agent’s own session details or startup log for the file or setting. If the agent provides no loading evidence, treat it as unconfirmed. For MCP, compare the tools the connected client lists with the server you expected.
 4. If you changed a file after the session started, compare a new session in the same folder before moving or deleting anything.
 
-## What Makes This Different
+## Review a skill before saving
 
-| | **CCO** | Standalone scanners | Desktop apps | VS Code extensions |
-|---|:---:|:---:|:---:|:---:|
-| Show Effective (per-category rules) | **Yes** | No | No | No |
-| Effective Context Map + hygiene score | **Yes** | No | No | No |
-| Reversible cross-harness skill copying | **Yes** | No | No | No |
-| Move items where they belong | **Yes** | No | No | No |
-| Security scan → click finding → navigate → delete | **Yes** | Scan only | No | No |
-| Activation-probe scanner research preview | **Yes** | No | No | No |
-| Per-item context budget breakdown | **Yes** | No | No | No |
-| MCP disable/enable per-project | **Yes** | No | No | No |
-| Verified against Claude Code source | **Yes** | No | No | No |
-| Undo every action | **Yes** | No | No | No |
-| Bulk operations | **Yes** | No | No | No |
-| Zero-install (`npx`) | **Yes** | Varies | No (Tauri/Electron) | No (VS Code) |
-| Session distillation + image trimming | **Yes** | No | No | No |
-| Backup Center (git-backed, auto-schedule) | **Yes** | No | No | No |
-| MCP tools (AI-accessible) | **Yes** | No | No | No |
-| Multiple harnesses | **Claude Code + Codex CLI + OpenCode + DSH** | No | No | No |
-| In-dashboard Markdown editing | **Yes** | No | Varies | Varies |
+Select a skill and click **Edit here**. Check the tool, scope and full path. CCO lists matching names in the current tool’s inventory. A matching name alone does not imply a conflict. **Review changes** shows the original and new line ranges. **Cancel** leaves the file alone. Saving stops if the file changed on disk.
+
+For Codex, expand **Metadata** to see whether `agents/openai.yaml` allows automatic selection. Explicit invocation can still work when automatic selection is off, provided the skill is enabled. Managed files remain read-only.
 
 ## Cross-Harness: Claude Code, Codex CLI, OpenCode, and DSH
 
@@ -140,19 +129,11 @@ Open **Harness Doctor** from the sidebar for a scope-level audit:
 - **Cross-harness migration** — v1 copies portable `SKILL.md` bundles between Claude Code, Codex CLI, OpenCode, and DSH. It previews ready, conflicting, identical, and unsupported items and never overwrites by default.
 - **Private product signals** — optional metrics are off by default. Detailed daily event counts and coarse inventory buckets stay local. If enabled, CCO submits a deduplicated monthly activity signal containing only a rotating anonymous ID, UTC month, CCO version, and harness ID. The identifier changes every month, so it cannot build cross-month user histories.
 
-## Context Budget: See How Many Tokens Claude Code Pre-Loads
+## Estimate Claude Code startup context
 
-Your context window is not 200K tokens. It's 200K minus everything Claude pre-loads — and duplicates make it worse.
+CCO estimates startup and deferred costs from local files, imports and assumed overhead. Use the per-scope and per-category views to find large entries. Check `/context` inside Claude Code for current session usage.
 
 ![Context Budget](docs/cptoken.png)
-
-**~25K tokens always loaded (12.5% of 200K), up to ~121K deferred.** About 72% of your context window left before you type — and shrinks as Claude loads MCP tools during the session.
-
-- Per-item token counts (ai-tokenizer ~99.8% accuracy)
-- Always-loaded vs deferred breakdown
-- @import expansion (sees what CLAUDE.md actually pulls in)
-- 200K / 1M context window toggle
-- Per-category breakdown — see exactly what loads and where it comes from
 
 ## Config Viewer: See What Each Harness Loads
 
@@ -364,7 +345,7 @@ Have a feature idea? [Open an issue](https://github.com/mcpware/cross-code-organ
 
 ### How do I see what my AI coding tool loads?
 
-Run `npx @mcpware/cross-code-organizer`, choose a harness from the sidebar, and inspect its scopes and categories. For Claude Code, click **Show Effective** to see what is actually active in a project — memories, MCP tool schemas, rules, skills, agents, commands, and settings — with per-item token counts where available.
+Run `npx @mcpware/cross-code-organizer`, choose a harness from the sidebar, and inspect its scopes and categories. For Claude Code, click **Show Effective** to review the expected sources in a project — memories, MCP tool schemas, rules, skills, agents, commands, and settings — with per-item token counts where available.
 
 ### Does CCO support Codex CLI?
 

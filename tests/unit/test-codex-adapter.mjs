@@ -17,7 +17,9 @@ async function createCodexHome() {
   await mkdir(join(home, '.git'), { recursive: true });
   await mkdir(join(codexDir, 'memories'), { recursive: true });
   await mkdir(join(codexDir, 'memories', 'rollout_summaries'), { recursive: true });
-  await mkdir(join(codexDir, 'skills', 'demo-skill'), { recursive: true });
+  await mkdir(join(codexDir, 'skills', 'demo-skill', 'agents'), { recursive: true });
+  await writeFile(join(codexDir, 'skills', 'demo-skill', 'agents', 'openai.yaml'),
+    'policy:\n  allow_implicit_invocation: false\ninterface:\n  default_prompt: should-never-leak\n');
   await mkdir(join(codexDir, 'skills', '.system', 'system-skill'), { recursive: true });
   await mkdir(join(codexDir, 'agents'), { recursive: true });
   await mkdir(join(codexDir, 'rules'), { recursive: true });
@@ -242,6 +244,8 @@ describe('Codex adapter', () => {
       assert.ok(result.items.some(item => item.category === 'hook' && item.name === 'config.toml inline hooks' && item.subType === 'inline-hook-config'));
       assert.ok(result.items.some(item => item.category === 'hook' && item.name === 'github: hooks/hooks.json' && item.subType === 'plugin-hook-config'));
       assert.equal(result.items.some(item => item.category === 'hook' && item.path === join(env.home, 'outside-hooks.json')), false);
+      assert.equal(result.items.find(item => item.name === 'demo-skill').invocationPolicy, 'explicit');
+      assert.equal(JSON.stringify(result.items).includes('should-never-leak'), false);
       assert.strictEqual(result.items.find(item => item.category === 'skill' && item.name === 'demo-skill').enabled, false);
       assert.strictEqual(result.items.find(item => item.category === 'skill' && item.name === 'demo-skill').enablementSource, 'config.toml [[skills.config]]');
       assert.strictEqual(result.items.find(item => item.category === 'skill' && item.name === '.system/system-skill').enabled, false);

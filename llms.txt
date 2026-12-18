@@ -9,10 +9,12 @@ Inspect local settings across Claude Code, Codex CLI, OpenCode and DeepSeek Harn
 
 ## Start the dashboard
 
-Use the pinned npm package. The flag leaves any existing Claude Code launcher untouched.
+Install once with `npm install -g @mcpware/cross-code-organizer`, then type `cco` directly in the terminal. Claude Code is optional.
+
+For a one-off run use the pinned npm package below. The flag leaves any existing Claude Code launcher untouched.
 
 ```sh
-npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
+npx @mcpware/cross-code-organizer@0.21.0 --no-install-skill
 ```
 
 Use the URL the process prints. The port can change. Choose a harness and project in the sidebar before reviewing sources. Preview changes before applying them. The runtime prototype in PR 45 is separate from this build.
@@ -24,7 +26,7 @@ Use the URL the process prints. The port can change. Choose a harness and projec
   "mcpServers": {
     "cross-code-organizer": {
       "command": "npx",
-      "args": ["-y", "@mcpware/cross-code-organizer@0.20.1", "--mcp"]
+      "args": ["-y", "@mcpware/cross-code-organizer@0.21.0", "--mcp"]
     }
   }
 }

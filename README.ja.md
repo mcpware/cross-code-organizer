@@ -8,7 +8,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-383%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [廣東話](README.zh-HK.md) | 日本語 | [한국어](README.ko.md) | [Español](README.es.md) | [Bahasa Indonesia](README.id.md) | [Italiano](README.it.md) | [Português](README.pt-BR.md) | [Türkçe](README.tr.md) | [Tiếng Việt](README.vi.md) | [ไทย](README.th.md)
@@ -55,33 +55,18 @@ AI coding tool を使ってると、裏でこの3つが静かに起きている�
 
 **単体スキャナーとの違い：** CCO は検出したら、そのままクリックで scope リスト内の MCP サーバーに飛べる。削除も移動も設定確認も、ツールを切り替えずにその場で完結。
 
-**今すぐ試す — Claude Code か Codex CLI にこれを貼るだけ：**
-
-```
-Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
-```
-
-直接実行する場合：
+一度インストールすれば、Claude Code を開かずにターミナルで `cco` を実行できます。
 
 ```sh
-npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
+npm install -g @mcpware/cross-code-organizer
+cco
 ```
 
-> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
+[`CCO`](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.21.0) · [npm v0.21.0](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.21.0)
 
-## 他のツールとの比較
-
-| | **CCO** | 単体スキャナー | デスクトップアプリ | VS Code 拡張 |
-|---|:---:|:---:|:---:|:---:|
-| scope 階層（Global > Project） | **対応** | 非対応 | 非対応 | 一部 |
-| scope 間 drag-and-drop | **対応** | 非対応 | 非対応 | 非対応 |
-| セキュリティ検出 → クリック → 遷移 → 削除 | **対応** | scan のみ | 非対応 | 非対応 |
-| アイテム単位の context budget（継承あり） | **対応** | 非対応 | 非対応 | 非対応 |
-| 全操作 undo | **対応** | 非対応 | 非対応 | 非対応 |
-| 一括操作 | **対応** | 非対応 | 非対応 | 非対応 |
-| インストール不要（`npx`） | **対応** | ものによる | 不可（Tauri/Electron） | 不可（VS Code） |
-| MCP tools（AI から呼び出し可能） | **対応** | 非対応 | 非対応 | 非対応 |
-| 複数 harness 対応 | **Claude Code + Codex CLI** | 非対応 | 非対応 | 非対応 |
+```sh
+npx @mcpware/cross-code-organizer@0.21.0 --no-install-skill
+```
 
 ## Cross-Harness: Claude Code + Codex CLI
 

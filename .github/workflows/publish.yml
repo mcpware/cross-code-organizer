@@ -76,6 +76,9 @@ jobs:
         run: |
           tarball=$(npm pack --silent --pack-destination "$RUNNER_TEMP")
           npm install --prefix "$RUNNER_TEMP/installed" --ignore-scripts "$RUNNER_TEMP/$tarball"
+          for cmd in cco CCO cross-code-organizer; do
+            test "$("$RUNNER_TEMP/installed/node_modules/.bin/$cmd" --version)" = "$(node -p "require('./package.json').version")"
+          done
           node tests/pw-published-smoke.cjs "$RUNNER_TEMP/installed/node_modules/@mcpware/cross-code-organizer/bin/cli.mjs"
 
       - name: Check if version already published
