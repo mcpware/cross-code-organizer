@@ -1,11 +1,48 @@
 /**
  * Smoke test for published npm version — verifies core functionality works
- * Run: DISPLAY=:0 node tests/pw-published-smoke.cjs
+ * Run: node tests/pw-published-smoke.cjs <installed bin/cli.mjs> [previous bin/cli.mjs]
  */
-const { chromium } = require('/home/nicole/.nvm/versions/node/v20.19.4/lib/node_modules/playwright');
+const { chromium } = require('@playwright/test');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const { mkdtemp, mkdir, writeFile, readFile, rm } = require('node:fs/promises');
+const { join, resolve } = require('node:path');
+const { tmpdir } = require('node:os');
+const { version } = require('../package.json');
 
-(async () => {
-  const browser = await chromium.launch({ headless: false });
+async function withDashboard(cli, home, check) {
+  const child = spawn(process.execPath, [resolve(cli), '--no-open', '--port', '0'], {
+    cwd: home,
+    env: { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: join(home, '.codex'),
+      DSH_HOME: join(home, '.dsh'), DSH_AGENTS_HOME: join(home, '.agents'),
+      XDG_CONFIG_HOME: join(home, '.config'), CCO_NO_OPEN: '1' },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  try {
+    const url = await new Promise((ok, fail) => {
+      const timer = setTimeout(() => fail(new Error('Dashboard startup timed out')), 10000);
+      timer.unref();
+      child.once('error', fail);
+      child.once('exit', code => { clearTimeout(timer); fail(new Error('Unexpected exit ' + code)); });
+      let output = '';
+      child.stdout.on('data', chunk => {
+        output += chunk;
+        const match = output.match(/running at http:\/\/localhost:(\d+)/);
+        if (match) { clearTimeout(timer); ok('http://127.0.0.1:' + match[1]); }
+      });
+    });
+    await check(url);
+  } finally {
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      const done = once(child, 'exit');
+      child.kill('SIGTERM');
+      await done;
+    }
+  }
+}
+
+async function browserCheck(url, home) {
+  const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -15,8 +52,8 @@ const { chromium } = require('/home/nicole/.nvm/versions/node/v20.19.4/lib/node_
   function fail(name, reason) { failed++; console.log(`  ❌ ${name}: ${reason}`); }
 
   try {
-    await page.goto('http://localhost:3847');
-    await page.waitForTimeout(2000);
+    await page.goto(url);
+    await page.locator("#loading").waitFor({ state: "hidden" });
 
     // ═══ 1: Dashboard loads ═══
     console.log('TEST 1: Dashboard loads');
@@ -49,22 +86,22 @@ const { chromium } = require('/home/nicole/.nvm/versions/node/v20.19.4/lib/node_
     if (fileItem) {
       const resp = await page.evaluate(async (p) => {
         return fetch(`/api/file-content?path=${encodeURIComponent(p)}`).then(r => r.json());
-      }, fileItem.path);
+      }, fileItem.openPath || join(fileItem.path, "SKILL.md"));
       if (resp.ok || resp.content !== undefined) ok('file-content works for: ' + fileItem.name);
       else fail('file-content', resp.error || 'no content');
     } else {
-      ok('no skill items to test (skipped)');
+      fail('fixture', 'no skill items to test');
     }
 
     // ═══ 6: Export API accepts absolute path (Issue #12 fix) ═══
     console.log('\nTEST 6: Export API (Issue #12)');
-    const exportResp = await page.evaluate(async () => {
+    const exportResp = await page.evaluate(async exportDir => {
       return fetch('/api/export', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exportDir: '/tmp/cco-publish-test' }),
+        body: JSON.stringify({ exportDir }),
       }).then(r => r.json());
-    });
+    }, join(home, 'export'));
     if (exportResp.ok) ok('export works with absolute path');
     else fail('export', exportResp.error);
 
@@ -72,7 +109,8 @@ const { chromium } = require('/home/nicole/.nvm/versions/node/v20.19.4/lib/node_
     console.log('\nTEST 7: claudeJsonProjectKey (Issue #11)');
     const claudeJsonItems = mcpItems.filter(i => i.fileName === '.claude.json');
     const withKey = claudeJsonItems.filter(i => i.claudeJsonProjectKey);
-    ok(`${claudeJsonItems.length} .claude.json servers, ${withKey.length} with projectKey`);
+    if (!withKey.some(i => i.claudeJsonProjectKey === join(home, 'fixture-repo'))) fail('project MCP', 'missing project key');
+    else ok(`${claudeJsonItems.length} .claude.json servers, ${withKey.length} with projectKey`);
 
     // ═══ 8: Security scan works ═══
     console.log('\nTEST 8: Security scan API');
@@ -110,20 +148,22 @@ const { chromium } = require('/home/nicole/.nvm/versions/node/v20.19.4/lib/node_
       if (await ctxPanel.isVisible()) ok('context budget panel opens');
       else fail('context budget panel', 'not visible');
     } else {
-      ok('context budget button not on this scope (skipped)');
+      fail('fixture', 'context budget button not on this scope');
     }
 
     // ═══ 12: Click item shows detail ═══
     console.log('\nTEST 12: Item detail panel');
-    const firstItem = page.locator('.item').first();
+    await page.locator('#ctxBudgetClose').click();
+    await page.locator('.s-cat[data-scope-id="global"][data-cat="skill"]').click();
+    const firstItem = page.locator('.item[data-category=skill]').first();
     if (await firstItem.isVisible()) {
       await firstItem.click();
       await page.waitForTimeout(500);
-      const detail = page.locator('#detail');
+      const detail = page.locator('#detailPanel');
       if (await detail.isVisible()) ok('detail panel opens on item click');
       else fail('detail panel', 'not visible after click');
     } else {
-      ok('no items visible (skipped)');
+      fail('fixture', 'no items visible');
     }
 
     // ═══ 13: No JS errors ═══
@@ -131,17 +171,44 @@ const { chromium } = require('/home/nicole/.nvm/versions/node/v20.19.4/lib/node_
     if (errors.length === 0) ok('zero JS errors');
     else fail(`${errors.length} JS errors`, errors.join('; '));
 
-    // Screenshot
-    await page.screenshot({ path: '/tmp/pw-published-smoke.png' });
 
     console.log(`\n═══ RESULTS: ${passed} passed, ${failed} failed ═══`);
     if (failed > 0) process.exitCode = 1;
   } catch (e) {
     console.error('❌ FATAL:', e.message);
-    await page.screenshot({ path: '/tmp/pw-published-err.png' });
     process.exitCode = 1;
   } finally {
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(250);
     await browser.close();
   }
-})();
+}
+
+async function smoke() {
+  const [cli, old] = process.argv.slice(2);
+  if (!cli) throw new Error('Pass the installed bin/cli.mjs path');
+  const home = await mkdtemp(join(tmpdir(), 'cco-smoke-'));
+  try {
+    const root = join(home, '.claude');
+    await mkdir(root);
+    const skill = join(root, 'skills', 'cco', 'SKILL.md');
+    const repo = join(home, 'fixture-repo');
+    await mkdir(join(repo, '.claude'), { recursive: true });
+    await mkdir(join(root, 'projects', repo.replace(/[^a-zA-Z0-9]/g, '-'), 'memory'), { recursive: true });
+    await writeFile(join(home, '.claude.json'), JSON.stringify({
+      projects: { [repo]: { mcpServers: { sample: { command: 'node', args: ['--version'] } } } },
+    }));
+    await writeFile(join(root, '.mcp.json'), JSON.stringify({
+      mcpServers: { fixture: { command: 'node', args: ['--version'] } },
+    }));
+    if (old) await withDashboard(old, home, async () => {
+      if (!(await readFile(skill, 'utf8')).includes('organizer@latest')) throw Error('Unexpected old skill');
+    });
+    await withDashboard(cli, home, async url => {
+      if (!(await readFile(skill, 'utf8')).includes('organizer@' + version + ' --no-open')) throw Error('Wrong launcher');
+      await browserCheck(url, home);
+    });
+  } finally {
+    await rm(home, { recursive: true, force: true });
+  }
+}
+smoke().catch(err => { console.error(err); process.exitCode = 1; });

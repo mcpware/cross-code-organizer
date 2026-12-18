@@ -38,6 +38,7 @@ tests/unit/*
 !tests/unit/test-control-plane.mjs
 !tests/unit/test-metrics-worker.mjs
 !tests/unit/test-cli.mjs
+!tests/unit/test-launcher.mjs
 test-results/
 
 # Cloned reference datasets (too large to push, download separately)

@@ -2,12 +2,12 @@
   "mcpServers": {
     "cross-code-organizer": {
       "command": "npx",
-      "args": ["-y", "@mcpware/cross-code-organizer", "--mcp"]
+      "args": ["-y", "@mcpware/cross-code-organizer@0.20.1", "--mcp"]
     }
   },
   "permissions": {
     "allow": [
-      "Bash(npx @mcpware/cross-code-organizer*)"
+      "Bash(npx @mcpware/cross-code-organizer@0.20.1 *)"
     ]
   }
 }

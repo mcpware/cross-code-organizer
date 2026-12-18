@@ -3,7 +3,7 @@
     "cross-code-organizer": {
       "type": "stdio",
       "command": "node",
-      "args": ["./bin/cli.mjs"]
+      "args": ["./bin/cli.mjs", "--mcp"]
     }
   }
 }

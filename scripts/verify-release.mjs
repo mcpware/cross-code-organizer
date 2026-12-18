@@ -46,6 +46,22 @@ expectEqual("npm executable", pkg.bin?.["cross-code-organizer"], "bin/cli.mjs");
 expectEqual("npm provenance", pkg.publishConfig?.provenance, true);
 if (releaseTag) expectEqual("release tag", releaseTag, expectedTag);
 
+for (const path of ['skills/organize/SKILL.md', '.claude-plugin/skills/organize.md']) {
+  const text = await readFile(join(repoRoot, path), 'utf8');
+  const commands = [...text.matchAll(/^npx (\S+).*$/gm)];
+  expectEqual(path + ' launcher count', commands.length, 1);
+  expectEqual(path + ' package', commands[0]?.[1], pkg.name + '@' + version);
+}
+for (const path of ['.claude-plugin/settings.json', '.claude-plugin/.mcp.json', '.mcp.json']) {
+  const config = await readJson(path);
+  const server = config.mcpServers['cross-code-organizer'];
+  const expected = path === '.mcp.json'
+    ? ['node', './bin/cli.mjs', '--mcp']
+    : ['npx', '-y', pkg.name + '@' + version, '--mcp'];
+  expectEqual(path, JSON.stringify([server.command, ...server.args]), JSON.stringify(expected));
+  if (config.permissions) expectEqual(path + ' permission', config.permissions.allow[0], `Bash(npx ${pkg.name}@${version} *)`);
+}
+
 const binPath = join(repoRoot, pkg.bin?.["cross-code-organizer"] || "");
 try {
   await access(binPath, constants.R_OK);
