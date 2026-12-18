@@ -58,16 +58,16 @@ AI coding tool を使ってると、裏でこの3つが静かに起きている�
 **今すぐ試す — Claude Code か Codex CLI にこれを貼るだけ：**
 
 ```
-Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
+Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
 ```
 
 直接実行する場合：
 
 ```sh
-npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
 ```
 
-> **GitHub v0.20.1 · npm v0.19.3** · GitHub からソース一式を取得します。既存の `/cco` は変更しません。
+> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
 
 ## 他のツールとの比較
 

@@ -19,7 +19,7 @@
 
 CCO 畀你 cross-harness visibility：Claude Code harness 有 memories、skills、agents、hooks 同 context budget；Codex CLI harness 有 profiles、sessions、shell snapshots 同 TOML config。CCO 會掃晒呢啲 harness，放喺同一個介面，方便你搬 config、做 MCP security scan、備份狀態、清重複內容。要加新 harness，就接一個 adapter。
 
-> **由 0.19.3 升級**　0.20.0 未成功發佈到 npm。請先睇 [npm 版本](https://www.npmjs.com/package/@mcpware/cross-code-organizer)。若仍然係舊版，可以用 [GitHub 安裝步驟](README.md#upgrading-from-0193) 啟動 0.20.1。用返原有設定，打開 terminal 印出嚟嘅網址，唔使估 port。自己改過嘅 `/cco` 會保留。新版提供跨工具設定來源、All Memories 搜尋同可復原嘅重複檔案清理。
+> **由 0.19.3 升級**　執行 `npx @mcpware/cross-code-organizer@0.20.1` 就可以更新原裝 `/cco`。自己改過嘅版本會保留。想試新版又唔想郁舊設定，可以加 `--no-install-skill`。
 
 > **v0.19.3：** skills、memories、agents 嘅 markdown-backed preview 穩咗；markdown renderer 失敗會安全 fallback。Claude project discovery 而家處理到非 ASCII / lossy encoded path 同 symlinked directory，亦會掃 Claude plugin 提供俾 user/project scope 嘅 skills。
 
@@ -60,16 +60,16 @@ CCO 畀你 cross-harness visibility：Claude Code harness 有 memories、skills�
 **想即刻試？貼呢段入去 Claude Code 或 Codex CLI：**
 
 ```
-Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
+Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
 ```
 
 或者自己跑：
 
 ```sh
-npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
 ```
 
-> **GitHub v0.20.1 · npm v0.19.3** · 呢條指令會由 GitHub 下載完整原始碼，唔會改動你原有嘅 `/cco`。
+> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
 
 ## 有乜唔同
 

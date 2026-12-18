@@ -58,16 +58,16 @@ Tool lain solve ini satu per satu. **CCO solve semuanya sekaligus:**
 **Mau coba? Paste ini ke Claude Code atau Codex CLI:**
 
 ```
-Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
+Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
 ```
 
 Atau run langsung:
 
 ```sh
-npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
 ```
 
-> **GitHub v0.20.1 · npm v0.19.3** · Perintah ini mengunduh kode sumber dari GitHub tanpa mengubah `/cco`.
+> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
 
 ## Kenapa Beda
 

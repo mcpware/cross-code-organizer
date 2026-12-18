@@ -58,16 +58,16 @@ CCO 提供 cross-harness visibility：Claude Code harness 有 memories、skills�
 **想馬上試？把這段貼進 Claude Code 或 Codex CLI：**
 
 ```
-Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
+Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
 ```
 
 或者直接跑：
 
 ```sh
-npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
 ```
 
-> **GitHub v0.20.1 · npm v0.19.3** · 這個指令會從 GitHub 下載完整原始碼，保留現有的 `/cco` 設定。
+> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
 
 ## 有什麼不同
 
