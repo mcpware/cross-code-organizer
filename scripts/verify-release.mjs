@@ -39,6 +39,9 @@ expectEqual("Claude plugin version", plugin.version, version);
 expectEqual("MCP server version", server.version, version);
 expectEqual("MCP npm identifier", npmServerPackage?.identifier, pkg.name);
 expectEqual("MCP npm package version", npmServerPackage?.version, version);
+expectEqual("MCP transport", npmServerPackage?.transport?.type, "stdio");
+expectEqual("MCP launch arguments", JSON.stringify(npmServerPackage?.packageArguments),
+  JSON.stringify([{ type: "positional", value: "--mcp" }]));
 if (Array.from(server.description || "").length > 100) {
   errors.push("MCP server description exceeds the registry's 100-character limit");
 }
