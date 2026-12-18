@@ -1,40 +1,35 @@
 # Cross-Code Organizer (CCO)
 
-> Organize Claude Code memories, skills, MCP servers, commands, agents, rules, hooks, plans, sessions, and config across scopes.
+Inspect local settings across Claude Code, Codex CLI, OpenCode and DeepSeek Harness in one dashboard. Harness Doctor shows where supported settings come from. A file on disk alone cannot prove that a running agent loaded it.
 
-## Docs
+- [README and upgrade guide](https://github.com/mcpware/cross-code-organizer#upgrading-from-0193)
+- [Version checks](https://github.com/mcpware/cross-code-organizer/blob/main/docs/releases/verification-0.20.1.md)
+- [Privacy and local writes](https://github.com/mcpware/cross-code-organizer/blob/main/PRIVACY.md)
+- [Source navigation](https://github.com/mcpware/cross-code-organizer/blob/main/AI_INDEX.md)
 
-- [AI Index](https://github.com/mcpware/cross-code-organizer/blob/main/AI_INDEX.md): Canonical AI-oriented map of architecture, behavior, tests, drift, and file responsibilities
-- [README](https://github.com/mcpware/cross-code-organizer/blob/main/README.md): Full documentation, features, comparison, quick start
-- [npm package](https://www.npmjs.com/package/@mcpware/cross-code-organizer): Install via npx
-- [MCP Server Mode](https://github.com/mcpware/cross-code-organizer/blob/main/README.md#api): 4 tools — scan_inventory, move_item, delete_item, list_destinations
-- [Glama Listing](https://glama.ai/mcp/servers/mcpware/cross-code-organizer): Verified MCP server with security scorecard
+## Start the dashboard
 
-## Quick Start
+The GitHub v0.20.1 build includes fixes missing in npm 0.19.3. Use the pinned GitHub source below while npm publication is pending. This downloads the full repository archive including research files. The flag preserves any existing /cco launcher.
 
-```bash
-npx @mcpware/cross-code-organizer
+```sh
+npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
 ```
 
-## What It Does
+Use the URL the process prints. The port can change. Choose a harness and project in the sidebar before reviewing sources. Preview changes before applying them. The runtime prototype in PR 45 is separate from this build.
 
-- Scans ~/.claude/ directory across all scopes (Global > Workspace > Project)
-- 11 categories: memories, skills, MCP servers, commands, agents, rules, configs, hooks, plugins, plans, sessions
-- Move supported items between scopes from the dashboard
-- Best-effort restore after mutations
-- Bulk operations
-- Search and filter
-- MCP server mode for AI clients
+## Use the MCP server from a local checkout
 
-## MCP Server Config
+Check out v0.20.1, run `npm ci --ignore-scripts` and replace the example path below with the absolute path to the checked-out CLI.
 
 ```json
 {
   "mcpServers": {
     "cross-code-organizer": {
-      "command": "npx",
-      "args": ["-y", "@mcpware/cross-code-organizer", "--mcp"]
+      "command": "node",
+      "args": ["/absolute/path/to/cross-code-organizer/bin/cli.mjs", "--mcp"]
     }
   }
 }
 ```
+
+MCP mode uses the Claude Code adapter. Start with scan_inventory and list_destinations. move_item and delete_item change files. audit_security can connect to configured MCP servers. The dashboard harness selector does not switch the MCP server's adapter.
