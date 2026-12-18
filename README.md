@@ -67,12 +67,19 @@ Other tools solve these one at a time. **CCO solves them in one loop:**
 **Get started — paste this into Claude Code or Codex CLI:**
 
 ```
-Run npx @mcpware/cross-code-organizer and tell me the URL when it's ready.
+Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
 ```
 
-Or run directly: `npx @mcpware/cross-code-organizer`
+Or run the same command directly in a terminal.
 
-### Upgrading from 0.19.3
+```sh
+npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+```
+
+This downloads the full GitHub source archive for v0.20.1, including research files.
+It leaves your existing `/cco` launcher alone. The [npm release](https://www.npmjs.com/package/@mcpware/cross-code-organizer) is still at 0.19.3 while we resolve publishing access.
+
+## Upgrading from 0.19.3
 
 Check the [npm version](https://www.npmjs.com/package/@mcpware/cross-code-organizer). If it still shows 0.19.3, you can run the tested source from GitHub with Node.js 20.19 or newer.
 

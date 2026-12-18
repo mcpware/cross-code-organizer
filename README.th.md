@@ -8,7 +8,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-397%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [廣東話](README.zh-HK.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Bahasa Indonesia](README.id.md) | [Italiano](README.it.md) | [Português](README.pt-BR.md) | [Türkçe](README.tr.md) | [Tiếng Việt](README.vi.md) | ไทย
@@ -58,12 +58,16 @@ tool อื่นแก้ได้ทีละอย่าง **CCO จัด�
 **เริ่มเลย — ก็อปวางใน Claude Code หรือ Codex CLI:**
 
 ```
-Run npx @mcpware/cross-code-organizer and tell me the URL when it's ready.
+Run npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill and tell me the URL when it's ready.
 ```
 
-หรือรันตรงๆ: `npx @mcpware/cross-code-organizer`
+หรือรันตรงๆ:
 
-> รันครั้งแรกจะติดตั้ง `/cco` skill สำหรับ Claude Code ให้อัตโนมัติ ถ้าใช้ Codex CLI ให้รัน command `npx` เดียวกัน แล้วเลือก harness จาก sidebar
+```sh
+npx https://codeload.github.com/mcpware/cross-code-organizer/tar.gz/4a97b28780ee0dd069f0020d8522d398837711f5 --no-install-skill
+```
+
+> **GitHub v0.20.1 · npm v0.19.3** · คำสั่งนี้ดาวน์โหลดซอร์สโค้ดจาก GitHub โดยไม่เปลี่ยนแปลง `/cco` เดิม
 
 ## ต่างจากตัวอื่นยังไง
 
