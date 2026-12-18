@@ -39,7 +39,10 @@ jobs:
             git fetch --no-tags origin "refs/tags/$tag:refs/tags/$tag"
             published=$(npm view --prefer-online "@mcpware/cross-code-organizer@$version" gitHead)
             test "$(git rev-parse "$tag^{commit}")" = "$published"
-            git diff --exit-code "$tag" HEAD -- bin src package.json package-lock.json server.json .claude-plugin skills "docs/releases/$tag.md"
+            git diff --exit-code "$tag" HEAD -- bin src package.json package-lock.json .claude-plugin skills "docs/releases/$tag.md"
+            # Only allow the missing stdio switch to be added to older tags.
+            git show "$tag:server.json" | jq -S '.packages[0].packageArguments //= [{"type":"positional","value":"--mcp"}]' > "$RUNNER_TEMP/expected-server.json"
+            jq -S . server.json | diff -u "$RUNNER_TEMP/expected-server.json" -
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
