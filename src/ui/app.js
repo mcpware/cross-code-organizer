@@ -199,6 +199,15 @@ async function init() {
 // Add a new entry here for every release that has user-facing changes.
 // Key = version string (must match package.json exactly).
 const CHANGELOG = {
+  "0.21.0": {
+    title: "Start CCO from your terminal",
+    tagline: "Install once with npm install -g @mcpware/cross-code-organizer, then type cco.",
+    changes: [
+      "Edit here shows the source path and other entries with the same name.",
+      "Review changes compares the original and edited lines before you save.",
+      "Codex skill metadata distinguishes automatic selection from explicit invocation.",
+    ],
+  },
   "0.20.1": {
     title: "Harness Doctor + More Harnesses",
     tagline: "See what every coding harness loads, then clean it safely.",
@@ -268,7 +277,8 @@ async function checkForUpdate() {
 
     // Do not announce an unreleased local build as a published release.
     // Once npm reports this exact version, show the changelog once.
-    if (latest === local) checkWhatsNew(local);
+    // Do not put release notes behind a dialog opened during the version check.
+    if (latest === local && !document.querySelector(".modal-bg:not(.hidden)")) checkWhatsNew(local);
 
     if (!updateAvailable) return;
     const footer = document.querySelector(".sidebar-footer");
@@ -769,6 +779,12 @@ function setupDetailPanel() {
   document.getElementById("detailClose").addEventListener("click", closeDetail);
   document.getElementById("detailEdit").addEventListener("click", () => {
     if (selectedItem) startInlineEditor(selectedItem);
+  });
+  document.getElementById("reviewChanges").addEventListener("click", () => {
+    setReviewVisible(document.getElementById("editReview").classList.contains("hidden"));
+  });
+  document.getElementById("inlineEditorContent").addEventListener("input", () => {
+    if (!document.getElementById("editReview").classList.contains("hidden")) setReviewVisible(true);
   });
   document.getElementById("inlineEditorCancel").addEventListener("click", closeInlineEditor);
   document.getElementById("inlineEditorSave").addEventListener("click", saveInlineEditor);
@@ -1713,7 +1729,7 @@ function renderEffectiveBehavior(item) {
     if (typeof item.enabled === "boolean") {
       why = `This skill has an explicit ${item.enabled ? "enabled" : "disabled"} setting in ${item.enablementSource || "Codex config"}. Other managed, plugin, or session layers can still affect whether Codex loads it.`;
     } else if (item.category === "skill") {
-      why = `Discovered from ${item.sourceFile || "a Codex skill root"}. No explicit skills.config override matched it.`;
+      why = `Discovered from ${item.sourceFile || "a Codex skill root"}. No matching personal skills.config override was found.`;
     } else if (item.category === "agent") {
       why = isGlobal
         ? "This personal custom agent is available from $CODEX_HOME/agents."
@@ -1728,6 +1744,13 @@ function renderEffectiveBehavior(item) {
       why = item.sourceFile ? `Inventory source: ${item.sourceFile}.` : `Stored in the ${scopeName} Codex scope.`;
     }
 
+    if (item.invocationPolicy === "explicit") {
+      why += " agents/openai.yaml turns off automatic selection. If enabled, call this skill explicitly with $" + (item.skillNames?.[0] || item.name) + ".";
+    } else if (item.invocationPolicy === "implicit") {
+      why += " agents/openai.yaml permits automatic selection when enabled.";
+    } else if (item.invocationPolicy === "unknown") {
+      why += " Could not verify the selection policy in agents/openai.yaml.";
+    }
     wrap.classList.remove("hidden");
     text.textContent = why;
     return;
@@ -1768,8 +1791,8 @@ function renderEffectiveBehavior(item) {
         why = `This file is in a parent directory of the current project. Claude Code walks up the directory tree from the working directory and loads CLAUDE.md files it finds along the way.`;
       else if (item.name === "CLAUDE.md" || item.name === ".claude/CLAUDE.md")
         why = isGlobal
-          ? "The global CLAUDE.md is loaded in every Claude Code session."
-          : "This project CLAUDE.md is loaded when Claude Code runs in this project.";
+          ? "Global instructions normally apply to Claude Code sessions. Check /memory in your session to confirm."
+          : "Project instructions normally apply here. Check /memory in your Claude Code session to confirm.";
       else if (item.name === "settings.local.json")
         why = "Overrides project-shared and user settings for this machine only (not committed to git).";
       else if (item.name === "settings.json")
@@ -1866,6 +1889,45 @@ function getEditableMarkdownPath(item) {
   return typeof filePath === "string" && filePath.toLowerCase().endsWith(".md") ? filePath : null;
 }
 
+function editorText() {
+  const value = document.getElementById("inlineEditorContent").value;
+  return inlineEditorOriginalContent?.includes("\r\n") ? value.replaceAll("\n", "\r\n") : value;
+}
+
+// Show the changed range, retaining line numbers without a quadratic diff.
+function setReviewVisible(visible) {
+  const review = document.getElementById("editReview");
+  const toggle = document.getElementById("reviewChanges");
+  toggle.setAttribute("aria-expanded", String(visible));
+  toggle.textContent = visible ? "Hide changes" : "Review changes";
+  review.classList.toggle("hidden", !visible);
+  review.textContent = "";
+  if (!visible) return;
+  const before = inlineEditorOriginalContent.split(/\r?\n/);
+  const after = editorText().split(/\r?\n/);
+  let start = 0, end = before.length, next = after.length;
+  while (start < end && before[start] === after[start]) start++;
+  while (end > start && next > start && before[end - 1] === after[next - 1]) { end--; next--; }
+  const lines = [];
+  for (let i = start; i < end; i++) lines.push("- " + (i + 1) + "  " + before[i]);
+  for (let i = start; i < next; i++) lines.push("+ " + (i + 1) + "  " + after[i]);
+  review.textContent = lines.length ? "Changed range (before / after)\n" + lines.join("\n") : "No changes";
+}
+
+function editSourceLabel(item, filePath) {
+  const scope = getScopeById(item.scopeId)?.name || item.scopeId;
+  const lines = [getHarnessDescriptor().id + " · " + scope, filePath];
+  const names = new Set([item.name, ...(item.skillNames || [])]);
+  const peers = new Set();
+  for (const peer of data.items) {
+    if (peer.category !== item.category || peer.path === item.path) continue;
+    if (![peer.name, ...(peer.skillNames || [])].some(name => names.has(name))) continue;
+    peers.add(peer.openPath || peer.path);
+  }
+  if (peers.size) lines.push("Also found under this name", ...peers);
+  return lines.join("\n");
+}
+
 async function startInlineEditor(item) {
   const filePath = getEditableMarkdownPath(item);
   if (!filePath) return;
@@ -1879,6 +1941,8 @@ async function startInlineEditor(item) {
     if (!res.ok) throw new Error(res.error || "Cannot load file");
     inlineEditorPath = filePath;
     inlineEditorOriginalContent = res.content;
+    setReviewVisible(false);
+    document.getElementById("editSource").textContent = editSourceLabel(item, filePath);
     document.getElementById("inlineEditorContent").value = res.content;
     document.getElementById("previewContent").classList.add("hidden");
     document.getElementById("inlineEditor").classList.remove("hidden");
@@ -1892,6 +1956,9 @@ function closeInlineEditor() {
   inlineEditorRequestId++;
   inlineEditorPath = null;
   inlineEditorOriginalContent = null;
+  document.getElementById("editReview").textContent = "";
+  document.getElementById("editSource").textContent = "";
+  document.getElementById("inlineEditorContent").value = "";
   document.getElementById("inlineEditor")?.classList.add("hidden");
   document.getElementById("previewContent")?.classList.remove("hidden");
 }
@@ -1899,7 +1966,8 @@ function closeInlineEditor() {
 async function saveInlineEditor() {
   if (!inlineEditorPath || !selectedItem) return;
   const button = document.getElementById("inlineEditorSave");
-  const content = document.getElementById("inlineEditorContent").value;
+  const content = editorText();
+  const requestId = inlineEditorRequestId;
   button.disabled = true;
   try {
     const res = await fetchJson(apiUrl("/api/save-markdown"), {
@@ -1908,6 +1976,7 @@ async function saveInlineEditor() {
       body: JSON.stringify({ path: inlineEditorPath, content, expectedContent: inlineEditorOriginalContent }),
     });
     if (!res.ok) throw new Error(res.error || "Save failed");
+    if (requestId !== inlineEditorRequestId) return;
     closeInlineEditor();
     detailPreviewKey = itemKey(selectedItem);
     document.getElementById("previewContent").textContent = "Loading...";
@@ -2593,12 +2662,12 @@ function renderContextBudget(budget) {
   // Summary text
   const totalEl = document.getElementById("ctxBudgetTotal");
   totalEl.innerHTML = `
-    <b>${formatTokens(loaded)}</b> loaded
+    <b>${formatTokens(loaded)}</b> estimated at startup
     <span class="ctx-pct">(${loadedPct}% of ${formatTokens(limit)})</span>
     <span class="ctx-badge ctx-badge-${budget.method}">${budget.method}</span>
     <div class="ctx-budget-detail-toggle"><span class="ctx-toggle-arrow">▸</span> What does this mean?</div>
     <div class="ctx-budget-explain hidden">
-      When you start a Claude Code session under this directory, <b>${formatTokens(loaded)}</b> (${loadedPct}%) is already loaded into context before you type anything — this includes your CLAUDE.md files, memory, skills, rules, and system overhead.
+      CCO estimates <b>${formatTokens(loaded)}</b> (${loadedPct}%) from local files and assumed overhead. Actual usage depends on the session. Check /context in Claude Code for a live breakdown.
       <br><br>After the autocompact buffer (~${acPct}%, reserved by Claude Code for compaction), about <b>${usablePct}%</b> is left for your conversation. ${deferred > 0 ? `Within that space, up to <b>${deferredPct}%</b> (${formatTokens(deferred)}) could be consumed by deferred tools — Claude loads these selectively as needed, not all at once.` : ""}
       <br><br>The fuller the context, the less accurate Claude becomes — an effect known as <b>context rot</b>.
     </div>`;
@@ -2655,7 +2724,7 @@ function renderBudgetBody() {
   </div>`;
 
   // Always Loaded section
-  html += `<div class="ctx-loaded-header">Always Loaded <span class="ctx-loaded-total">${formatTokens(budget.alwaysLoaded?.total || 0)}</span></div>`;
+  html += `<div class="ctx-loaded-header">Estimated at startup <span class="ctx-loaded-total">${formatTokens(budget.alwaysLoaded?.total || 0)}</span></div>`;
 
   if (_budgetSort === "scope") {
     html += renderByScope(budget, loadedItems);
@@ -2672,7 +2741,7 @@ function renderBudgetBody() {
   html += `<div class="ctx-section">
     <div class="ctx-section-hdr">
       <span class="ctx-collapse-btn">▸</span>
-      <span class="ctx-section-title">System (loaded)</span>
+      <span class="ctx-section-title">System estimate</span>
       <span class="ctx-section-total">~${formatTokens(sysLoadedTotal)}</span>
       <span class="ctx-badge ctx-badge-estimated">estimated</span>
     </div>

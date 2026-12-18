@@ -5,7 +5,9 @@
  */
 
 import TOML from "@iarna/toml";
-import { readdir, realpath, rm, unlink } from "node:fs/promises";
+import { constants } from "node:fs";
+import { parseDocument } from "yaml";
+import { lstat, open, readdir, realpath, rm, unlink } from "node:fs/promises";
 import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
 import {
   exists,
@@ -868,6 +870,35 @@ async function directorySummary(dir) {
   };
 }
 
+// Only surface the documented switch. Keep prompts, credentials and tool
+// definitions out of the inventory, including errors from the YAML parser.
+async function invocationPolicy(skillDir) {
+  let handle;
+  try {
+    const agents = join(skillDir, "agents");
+    const path = join(agents, "openai.yaml");
+    handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0));
+    const file = await handle.stat();
+    if (!file.isFile() || file.size > 65536 || !(await lstat(agents)).isDirectory()) {
+      return { invocationPolicy: "unknown" };
+    }
+    const stat = await lstat(path);
+    if (!stat.isFile() || file.dev !== stat.dev || file.ino !== stat.ino) return { invocationPolicy: "unknown" };
+    const bytes = Buffer.alloc(65537);
+    const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
+    if (bytesRead !== file.size || bytesRead > 65536) return { invocationPolicy: "unknown" };
+    const doc = parseDocument(bytes.toString("utf8", 0, bytesRead), { logLevel: "silent" });
+    if (doc.errors.length) return { invocationPolicy: "unknown" };
+    const value = doc.getIn(["policy", "allow_implicit_invocation"]);
+    if (value === undefined) return {};
+    return { invocationPolicy: value === true ? "implicit" : value === false ? "explicit" : "unknown" };
+  } catch (error) {
+    return error.code === "ENOENT" ? {} : { invocationPolicy: "unknown" };
+  } finally {
+    await handle?.close();
+  }
+}
+
 async function scanSkillRoot(scope, root, rootLabel, defaultSubType, lockAll = false, skillNamespace = "") {
   const items = [];
   const skillDirs = await findSkillDirs(root);
@@ -890,6 +921,7 @@ async function scanSkillRoot(scope, root, rootLabel, defaultSubType, lockAll = f
       path: skillDir,
       openPath: skillMd,
       sourceFile: rootLabel,
+      ...await invocationPolicy(skillDir),
       skillNames: [...new Set([
         declaredName,
         basename(skillDir),

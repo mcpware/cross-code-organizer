@@ -789,6 +789,10 @@ body {
   white-space: normal;
   padding: 0;
 }
+.detail-body:has(#inlineEditor:not(.hidden)) { overflow-y: auto; }
+.detail-body:has(#inlineEditor:not(.hidden)) > :not(.d-field-preview),
+.detail-body:has(#inlineEditor:not(.hidden)) ~ :is(.detail-footer, .detail-cc-actions) { display: none; }
+.detail-body:has(#inlineEditor:not(.hidden)) .d-field-preview { flex: 1 0 auto; }
 .d-inline-editor {
   display: flex;
   flex: 1;
@@ -809,7 +813,10 @@ body {
   outline: none;
 }
 .d-inline-editor textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); }
-.d-inline-editor-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.edit-source, #editReview { white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; flex-shrink: 0; max-height: 9em; font: 12px/1.5 ui-monospace, monospace; }
+#editReview { padding: 10px; background: var(--surface-inset); border: 1px solid var(--border); margin: 0; max-height: 16em; }
+#reviewChanges { margin-right: auto; }
+.d-inline-editor-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .d-inline-editor-hint { margin-right: auto; color: var(--text-faint); font-size: 0.68rem; }
 .d-btn-save { background: var(--accent); color: white; border-color: var(--accent); }
 .syntax-preview {

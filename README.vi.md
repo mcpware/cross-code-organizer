@@ -8,7 +8,7 @@
 [![GitHub forks](https://img.shields.io/github/forks/mcpware/cross-code-organizer)](https://github.com/mcpware/cross-code-organizer/network/members)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-382%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
+[![Tests](https://img.shields.io/badge/tests-384%20passing-brightgreen)](https://github.com/mcpware/cross-code-organizer)
 [![Telemetry: Explicit Opt-in](https://img.shields.io/badge/telemetry-explicit%20opt--in-blue)](PRIVACY.md)
 [![MCP Security](https://img.shields.io/badge/MCP-Security%20Scanner-red)](https://github.com/mcpware/cross-code-organizer)
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [廣東話](README.zh-HK.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Bahasa Indonesia](README.id.md) | [Italiano](README.it.md) | [Português](README.pt-BR.md) | [Türkçe](README.tr.md) | Tiếng Việt | [ไทย](README.th.md)
@@ -55,33 +55,18 @@ Tool khác giải quyết từng cái riêng. **CCO gom hết vào một flow:**
 
 **Khác gì standalone scanner:** Khi CCO tìm ra vấn đề, bạn click finding là nhảy luôn tới entry MCP server trong scope list. Xóa, move, xem config — không cần mở tool khác.
 
-**Chạy thử ngay — paste dòng này vào Claude Code hoặc Codex CLI:**
-
-```
-Run npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill and tell me the URL when it's ready.
-```
-
-Hoặc chạy thẳng:
+Cài đặt một lần, sau đó gõ `cco` trong terminal mà không cần mở Claude Code.
 
 ```sh
-npx @mcpware/cross-code-organizer@0.20.1 --no-install-skill
+npm install -g @mcpware/cross-code-organizer
+cco
 ```
 
-> [npm v0.20.1](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.20.1) · [GitHub Release](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.20.1)
+[`CCO`](https://github.com/mcpware/cross-code-organizer/releases/tag/v0.21.0) · [npm v0.21.0](https://www.npmjs.com/package/@mcpware/cross-code-organizer/v/0.21.0)
 
-## CCO khác gì các tool khác
-
-| | **CCO** | Standalone scanners | Desktop apps | VS Code extensions |
-|---|:---:|:---:|:---:|:---:|
-| Scope hierarchy (Global > Project) | **Có** | Không | Không | Một phần |
-| Drag-and-drop giữa các scope | **Có** | Không | Không | Không |
-| Security scan → click finding → nhảy tới → xóa | **Có** | Chỉ scan | Không | Không |
-| Context budget từng item, có inheritance | **Có** | Không | Không | Không |
-| Undo mọi thao tác | **Có** | Không | Không | Không |
-| Bulk operations | **Có** | Không | Không | Không |
-| Zero-install (`npx`) | **Có** | Tùy | Không (Tauri/Electron) | Không (VS Code) |
-| MCP tools (AI gọi được) | **Có** | Không | Không | Không |
-| Hỗ trợ multi-harness | **Claude Code + Codex CLI** | Không | Không | Không |
+```sh
+npx @mcpware/cross-code-organizer@0.21.0 --no-install-skill
+```
 
 ## Cross-Harness: Claude Code + Codex CLI
 

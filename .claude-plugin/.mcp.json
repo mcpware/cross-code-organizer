@@ -2,7 +2,7 @@
   "mcpServers": {
     "cross-code-organizer": {
       "command": "npx",
-      "args": ["-y", "@mcpware/cross-code-organizer@0.20.1", "--mcp"]
+      "args": ["-y", "@mcpware/cross-code-organizer@0.21.0", "--mcp"]
     }
   }
 }

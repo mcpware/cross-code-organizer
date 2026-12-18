@@ -9,6 +9,7 @@
 import { readdir, stat, readFile, access, open } from "node:fs/promises";
 import { join, basename, resolve } from "node:path";
 import { homedir, platform } from "node:os";
+import { projectKey } from "../../path-security.mjs";
 import { EFFECTIVE_RULES } from "../../effective.mjs";
 import { scanHarness } from "../scanner-framework.mjs";
 import { claudeOperations } from "./claude-operations.mjs";
@@ -381,6 +382,17 @@ async function discoverScopes() {
 
   const projectDirs = await readdir(projectsDir, { withFileTypes: true });
   const projectEntries = [];
+  // Windows short paths can be absent from readdir even though they exist.
+  // Match an unambiguous local drive path recorded by Claude before guessing.
+  const knownProjects = new Map();
+  if (RUNTIME_PLATFORM === "win32") {
+    const config = parseJsonLine(await safeReadFile(join(HOME, ".claude.json")));
+    for (const key of Object.keys(config?.projects || {})) {
+      if (!/^[a-z]:[\\/]/i.test(key)) continue;
+      const encoded = key.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase();
+      knownProjects.set(encoded, knownProjects.has(encoded) ? null : key);
+    }
+  }
 
   for (const d of projectDirs) {
     if (!d.isDirectory()) continue;
@@ -394,6 +406,8 @@ async function discoverScopes() {
     if (!hasContent) continue;
 
     let realPath = await resolveViaSessionCwd(projectDir);
+    const known = knownProjects.get(d.name.toLowerCase());
+    if (!realPath && known && (await safeStat(known))?.isDirectory()) realPath = known;
     if (!realPath) realPath = await resolveEncodedProjectPath(d.name);
     if (!realPath) realPath = await resolveEncodedProjectPathUnicode(d.name);
 
@@ -727,8 +741,9 @@ async function scanMcpServers(scope) {
         }
       }
       // Project-scope MCP servers
-      if (scope.repoDir && claudeJson.projects?.[scope.repoDir]?.mcpServers) {
-        const projMcp = claudeJson.projects[scope.repoDir].mcpServers;
+      const key = projectKey(claudeJson.projects, scope.repoDir, RUNTIME_PLATFORM);
+      if (key && claudeJson.projects[key]?.mcpServers) {
+        const projMcp = claudeJson.projects[key].mcpServers;
         for (const [name, serverConfig] of Object.entries(projMcp)) {
           if (!serverConfig || typeof serverConfig !== "object") continue;
           const cmd = serverConfig.command || serverConfig.url || "";
@@ -748,7 +763,7 @@ async function scanMcpServers(scope) {
             ctime: claudeJsonStat ? claudeJsonStat.birthtime.toISOString().slice(0, 16) : "",
             path: claudeJsonPath,
             mcpConfig: serverConfig,
-            claudeJsonProjectKey: scope.repoDir, // for moveMcp to find the right nesting level (#11)
+            claudeJsonProjectKey: key, // for moveMcp to find the right nesting level (#11)
           });
         }
       }
@@ -1668,7 +1683,8 @@ export async function getDisabledMcpServers(projectPath) {
   try {
     const raw = await readFile(claudeJsonPath, "utf-8");
     const config = JSON.parse(raw);
-    const projectConfig = config.projects?.[projectPath];
+    const key = projectKey(config.projects, projectPath, RUNTIME_PLATFORM);
+    const projectConfig = key && config.projects[key];
     return Array.isArray(projectConfig?.disabledMcpServers) ? projectConfig.disabledMcpServers : [];
   } catch {
     return [];
@@ -1684,6 +1700,7 @@ export async function setDisabledMcpServers(projectPath, disabledList) {
   let config = {};
   try { config = JSON.parse(await readFile(claudeJsonPath, "utf-8")); } catch { /* new file */ }
   if (!config.projects) config.projects = {};
+  projectPath = projectKey(config.projects, projectPath, RUNTIME_PLATFORM) || projectPath;
   if (!config.projects[projectPath]) config.projects[projectPath] = {};
   config.projects[projectPath].disabledMcpServers = disabledList;
   const { writeFile: wf } = await import("node:fs/promises");

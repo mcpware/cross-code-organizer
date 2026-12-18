@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { access, readFile, stat } from "node:fs/promises";
+import { parse } from "yaml";
 import { constants } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,11 +47,17 @@ if (Array.from(server.description || "").length > 100) {
   errors.push("MCP server description exceeds the registry's 100-character limit");
 }
 expectEqual("npm executable", pkg.bin?.["cross-code-organizer"], "bin/cli.mjs");
+for (const alias of ["cco", "CCO"]) {
+  expectEqual("terminal command " + alias, pkg.bin?.[alias], "bin/cli.mjs");
+}
 expectEqual("npm provenance", pkg.publishConfig?.provenance, true);
 if (releaseTag) expectEqual("release tag", releaseTag, expectedTag);
 
 for (const path of ['skills/organize/SKILL.md', '.claude-plugin/skills/organize.md']) {
   const text = await readFile(join(repoRoot, path), 'utf8');
+  const header = text.split(/^---\s*$/m)[1];
+  const hint = header && parse(header)?.["argument-hint"];
+  if (typeof hint !== "string") errors.push(path + " must declare a string argument-hint");
   const commands = [...text.matchAll(/^npx (\S+).*$/gm)];
   expectEqual(path + ' launcher count', commands.length, 1);
   expectEqual(path + ' package', commands[0]?.[1], pkg.name + '@' + version);

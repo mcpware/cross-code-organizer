@@ -14,7 +14,7 @@ Launch the Cross-Code Organizer (CCO) dashboard to visually manage all your cust
 1. Run the organizer server:
 
 ```bash
-npx @mcpware/cross-code-organizer@0.20.1
+npx @mcpware/cross-code-organizer@0.21.0
 ```
 
 2. If the user supplied a port, append only `--port` and its numeric value to the command above.

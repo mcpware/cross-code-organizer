@@ -1,0 +1,34 @@
+name: Windows terminal
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: node --test tests/unit/test-path-security.mjs
+      - run: npx playwright install chromium
+      - name: Install the tarball in an isolated prefix and run the dashboard
+        shell: pwsh
+        run: |
+          $prefix = Join-Path $env:RUNNER_TEMP 'cco test'
+          $archive = npm pack --silent
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm install --global --ignore-scripts --prefix "$prefix" "./$archive"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $expected = node -p "require('./package.json').version"
+          foreach ($name in 'cco', 'CCO', 'cross-code-organizer') {
+            $actual = & "$prefix\$name.cmd" --version
+            if ($LASTEXITCODE -or $actual -ne $expected) { throw "Unexpected version from $name" }
+          }
+          node tests/pw-published-smoke.cjs "$prefix\node_modules\@mcpware\cross-code-organizer\bin\cli.mjs"
