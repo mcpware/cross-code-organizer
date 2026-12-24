@@ -6,9 +6,7 @@
 
 Anonymous metrics are **disabled by default**. CCO does not send an activity signal unless you explicitly enable **Anonymous monthly metrics** in Harness Doctor.
 
-When enabled, CCO uses one activity-signal identity per UTC month and submits it to:
-
-`https://cco-metrics.invalid/v1/mau`
+This release ships without a collector endpoint, so no activity signal leaves your machine even when the setting is enabled. A signal is sent only if you set the `CCO_METRICS_ENDPOINT` environment variable to a collector you run (see `infra/metrics-worker`). When an endpoint is set, CCO uses one activity-signal identity per UTC month and submits it there.
 
 The complete payload is:
 

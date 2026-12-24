@@ -37,6 +37,8 @@ describe("release update precedence", () => {
   });
 });
 
+const TEST_ENDPOINT = "https://collector.test/v1/mau";
+
 function fixtureScan() {
   return {
     harness: { id: "claude", displayName: "Claude Code" },
@@ -402,15 +404,15 @@ describe("privacy metrics", () => {
     };
     try {
       assert.deepEqual(
-        await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, now: new Date("2026-09-11T12:00:00Z") }),
+        await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, endpoint: TEST_ENDPOINT, now: new Date("2026-09-11T12:00:00Z") }),
         { sent: false, reason: "disabled" },
       );
 
       await setPrivacyMetricsEnabled(home, true);
       await recordPrivacyMetric(home, "doctor_open", "claude", { inventoryCount: 37 });
-      const first = await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, now: new Date("2026-09-11T12:00:00Z") });
-      const duplicate = await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, now: new Date("2026-09-30T12:00:00Z") });
-      const nextMonth = await submitMonthlyActiveSignal(home, "0.20.0", "codex", { fetchImpl, now: new Date("2026-10-01T12:00:00Z") });
+      const first = await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, endpoint: TEST_ENDPOINT, now: new Date("2026-09-11T12:00:00Z") });
+      const duplicate = await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, endpoint: TEST_ENDPOINT, now: new Date("2026-09-30T12:00:00Z") });
+      const nextMonth = await submitMonthlyActiveSignal(home, "0.20.0", "codex", { fetchImpl, endpoint: TEST_ENDPOINT, now: new Date("2026-10-01T12:00:00Z") });
 
       assert.equal(first.sent, true);
       assert.equal(duplicate.reason, "already-submitted");
@@ -425,6 +427,24 @@ describe("privacy metrics", () => {
     }
   });
 
+  it("sends nothing when no collector endpoint is configured", async () => {
+    const home = await mkdtemp(join(tmpdir(), "cco-mau-noendpoint-"));
+    const previous = process.env.CCO_METRICS_ENDPOINT;
+    delete process.env.CCO_METRICS_ENDPOINT;
+    try {
+      await setPrivacyMetricsEnabled(home, true);
+      const result = await submitMonthlyActiveSignal(home, "0.20.0", "claude", {
+        fetchImpl: async () => assert.fail("must not send without an endpoint"),
+        now: new Date("2026-09-11T12:00:00Z"),
+      });
+      assert.deepEqual(result, { sent: false, reason: "no-endpoint" });
+      assert.equal((await getPrivacyMetricsStatus(home)).lastSubmittedMonth, null);
+    } finally {
+      if (previous === undefined) delete process.env.CCO_METRICS_ENDPOINT; else process.env.CCO_METRICS_ENDPOINT = previous;
+      await rm(home, { recursive: true, force: true });
+    }
+  });
+
   it("throttles failed submissions before retrying", async () => {
     const home = await mkdtemp(join(tmpdir(), "cco-mau-retry-"));
     let attempts = 0;
@@ -434,8 +454,8 @@ describe("privacy metrics", () => {
     };
     try {
       await setPrivacyMetricsEnabled(home, true);
-      const failed = await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, now: new Date("2026-09-11T12:00:00Z") });
-      const throttled = await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, now: new Date("2026-09-11T13:00:00Z") });
+      const failed = await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, endpoint: TEST_ENDPOINT, now: new Date("2026-09-11T12:00:00Z") });
+      const throttled = await submitMonthlyActiveSignal(home, "0.20.0", "claude", { fetchImpl, endpoint: TEST_ENDPOINT, now: new Date("2026-09-11T13:00:00Z") });
       assert.equal(failed.reason, "server-rejected");
       assert.equal(throttled.reason, "retry-later");
       assert.equal(attempts, 1);

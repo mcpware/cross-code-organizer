@@ -24,7 +24,9 @@ const ALLOWED_EVENTS = new Set([
 
 const ALLOWED_HARNESSES = new Set(["claude", "codex", "opencode", "dsh", "unknown"]);
 const stateQueues = new Map();
-export const DEFAULT_METRICS_ENDPOINT = "https://cco-metrics.invalid/v1/mau";
+// No collector is configured by default. Set CCO_METRICS_ENDPOINT to send the
+// opt-in monthly signal to a collector you run (see infra/metrics-worker).
+export const DEFAULT_METRICS_ENDPOINT = "";
 const ACTIVE_CONSENT_VERSION = "cco-mau-v1";
 const RETRY_AFTER_MS = 24 * 60 * 60 * 1000;
 
@@ -210,6 +212,8 @@ export async function submitMonthlyActiveSignal(home, version, harnessId, {
       if (pruned) await saveState(home, state);
       return { sent: false, reason: "disabled" };
     }
+
+    if (!endpoint) return { sent: false, reason: "no-endpoint" };
 
     const month = monthKey(now);
     if (state.lastSubmittedMonth === month) return { sent: false, reason: "already-submitted", month };
